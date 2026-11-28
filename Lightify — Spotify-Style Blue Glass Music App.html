@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#060d1f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lightify">
+    <title>Lightify — Luminous Blue Glass Music App</title>
+    <!-- Dynamic PWA Manifest Link (Populated via JS) -->
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        lightifyDeep: '#040814',
+                        lightifySapphire: '#060d1f',
+                        lightifyGlass: 'rgba(13, 27, 56, 0.56)',
+                        lightifyGlassHover: 'rgba(20, 42, 84, 0.72)',
+                        lightifyCyan: '#38BDF8',
+                        lightifySky: '#7DD3FC',
+                        lightifyGlow: '#0EA5E9',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #040814;
+            color: #F0F9FF;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Luminous Ambient Blue Background Blooms */
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(18px, -14px) scale(1.06); }
+        }
+        .ambient-blue-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.25), transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.24), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.16), transparent 50%),
+                linear-gradient(160deg, #040814 0%, #060d1f 52%, #040B19 100%);
+        }
+        .ambient-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(75px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 14s ease-in-out infinite;
+        }
+
+        /* Transparent Frosted Glass Surfaces */
+        .glass-panel {
+            background: rgba(10, 22, 48, 0.54);
+            backdrop-filter: blur(24px) saturate(165%);
+            -webkit-backdrop-filter: blur(24px) saturate(165%);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+            box-shadow: 0 12px 36px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-pill {
+            background: rgba(14, 31, 64, 0.62);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        .glass-card {
+            background: rgba(12, 27, 56, 0.46);
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(56, 189, 248, 0.14);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(20, 44, 88, 0.72);
+            border-color: rgba(56, 189, 248, 0.42);
+            box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* Spotify Hover Play Button Reveal */
+        .spotify-play-fab {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .group:hover .spotify-play-fab {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Blue Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(125, 211, 252, 0.2);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.45);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animations */
+        @keyframes spinCover {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-slow {
+            animation: spinCover 18s linear infinite;
+        }
+        .spin-paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.32); }
+            50% { box-shadow: 0 0 32px rgba(56, 189, 248, 0.62); }
+        }
+        .playing-glow {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+
+        @keyframes barBounce {
+            0%, 100% { height: 25%; }
+            50% { height: 100%; }
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 99px;
+            background: linear-gradient(to top, #0284C7, #7DD3FC);
+            animation: barBounce 0.72s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+
+        /* Range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #7DD3FC;
+            margin-top: -4.5px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.2);
+        }
+
+        .sheet-transition {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tap-scale {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tap-scale:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-sky-50 relative overflow-x-hidden">
+
+    <!-- Luminous Blue Ambient Backdrop + Animated Radial Orbs -->
+    <div class="ambient-blue-bg"></div>
+    <div class="ambient-orb w-80 h-80 bg-sky-500/20 -top-16 -left-16"></div>
+    <div class="ambient-orb w-96 h-96 bg-blue-600/20 bottom-10 right-0" style="animation-delay: -6s;"></div>
+
+    <!-- =========================================================
+         DESKTOP SPOTIFY-INSPIRED MULTI-PANE GLASS SHELL (md and up)
+         ========================================================= -->
+    <div class="relative z-10 h-screen max-h-screen flex flex-col p-2.5 lg:p-3 gap-2.5 overflow-hidden">
+
+        <!-- TOP MIDDLE WORKSPACE ROW: Left Sidebar + Center Canvas + Right Now Playing Panel -->
+        <div class="flex-1 min-h-0 flex gap-2.5 overflow-hidden">
+
+            <!-- 1. LEFT SIDEBAR (Spotify-like Navigation & Library Rail on Desktop) -->
+            <aside class="hidden md:flex md:w-[260px] lg:w-[285px] flex-shrink-0 flex-col gap-2.5 overflow-hidden">
+                <!-- Brand & Primary Nav Card -->
+                <div class="glass-panel rounded-3xl p-4 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <!-- Lightify Brand Logo -->
+                        <div onclick="switchTab('home')" class="flex items-center gap-3 px-1 cursor-pointer group">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-[0_0_22px_rgba(56,189,248,0.45)] group-hover:scale-105 transition">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5 text-white fill-none stroke-current" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-sky-200 to-sky-400 bg-clip-text text-transparent block leading-none">
+                                    Lightify
+                                </span>
+                                <span class="text-[10px] uppercase tracking-[0.2em] text-sky-300/70 font-semibold">Blue Glass App</span>
+                            </div>
+                        </div>
+
+                        <!-- Install App Button -->
+                        <button onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/30 text-[11px] font-bold text-sky-200 flex items-center gap-1.5 transition tap-scale" title="Install App / Android APK">
+                            <i class="fa-solid fa-download text-[10px] text-sky-300"></i>
+                            <span>App</span>
+                        </button>
+                    </div>
+
+                    <nav class="space-y-1 mt-1">
+                        <button onclick="switchTab('home')" data-nav="home" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold bg-sky-400/15 text-sky-200 border border-sky-400/25 transition">
+                            <i class="fa-solid fa-house w-4 text-center text-sky-300"></i>
+                            <span>Home</span>
+                        </button>
+                        <button onclick="switchTab('search')" data-nav="search" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-sky-200/70 hover:text-white hover:bg-white/5 transition">
+                            <i class="fa-solid fa-magnifying-glass w-4 text-center"></i>
+                            <span>Search</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Your Library, Custom Playlists & Pinned Albums Card -->
+                <div class="glass-panel rounded-3xl p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <button onclick="switchTab('library')" class="flex items-center gap-2 text-sm font-bold text-sky-100 hover:text-sky-300 transition">
+                            <i class="fa-solid fa-layer-group text-sky-400"></i>
+                            <span>Your Library</span>
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openCreatePlaylistModal()" class="w-8 h-8 rounded-full bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 flex items-center justify-center transition" title="Create New Playlist">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                            <label for="local-file-input" class="w-8 h-8 rounded-full bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 flex items-center justify-center cursor-pointer transition" title="Upload Local Audio">
+                                <i class="fa-solid fa-folder-plus text-xs"></i>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Library Filter Chips -->
+                    <div class="flex items-center gap-1.5 mb-2.5 overflow-x-auto no-scrollbar">
+                        <button onclick="openLibrarySubView('playlists')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-pill text-sky-200 hover:bg-sky-500/20 whitespace-nowrap">Playlists</button>
+                        <button onclick="openLibrarySubView('liked')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-pill text-sky-200 hover:bg-sky-500/20 whitespace-nowrap">Liked</button>
+                        <button onclick="openLibrarySubView('local')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-pill text-sky-200 hover:bg-sky-500/20 whitespace-nowrap">Local</button>
+                    </div>
+
+                    <!-- Scrollable Playlists & Pinned Items -->
+                    <div class="space-y-1.5 overflow-y-auto custom-scroll pr-1 flex-1">
+                        <!-- Pinned Liked Songs Row -->
+                        <div onclick="openLibrarySubView('liked')" class="p-2.5 rounded-2xl bg-gradient-to-r from-sky-500/20 to-indigo-600/20 hover:from-sky-500/30 hover:to-indigo-600/30 border border-sky-400/20 cursor-pointer flex items-center gap-3 transition">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center flex-shrink-0 shadow">
+                                <i class="fa-solid fa-heart text-white text-xs"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white truncate">Liked Songs</p>
+                                <p class="text-[11px] text-sky-200/75 truncate"><i class="fa-solid fa-thumbtack text-[9px] text-sky-300 mr-1"></i>Playlist • <span id="sidebar-liked-badge">0</span> songs</p>
+                            </div>
+                        </div>
+
+                        <!-- User Custom Playlists Rendered Here -->
+                        <div id="sidebar-custom-playlists" class="space-y-1.5"></div>
+
+                        <!-- Pinned Curated Mixes -->
+                        <div onclick="openPlaylistDetail('Malayalam Super Hits 2026', 'Malayalam Spotlight Mix', 'Curated Mollywood & Indie Hits')" class="p-2 rounded-2xl hover:bg-sky-900/40 cursor-pointer flex items-center gap-3 transition">
+                            <div class="w-10 h-10 rounded-xl bg-sky-950 border border-sky-400/20 flex items-center justify-center text-sky-300 font-bold text-xs flex-shrink-0">ML</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white truncate">Malayalam Spotlight</p>
+                                <p class="text-[11px] text-sky-300/65 truncate">Mix • Sushin, Dabzee, Vineeth</p>
+                            </div>
+                        </div>
+                        <div onclick="openPlaylistDetail('Tamil Kollywood Chartbusters', 'Tamil Top Hits', 'Anirudh, Sai Abhyankkar & ARR')" class="p-2 rounded-2xl hover:bg-sky-900/40 cursor-pointer flex items-center gap-3 transition">
+                            <div class="w-10 h-10 rounded-xl bg-sky-950 border border-sky-400/20 flex items-center justify-center text-sky-300 font-bold text-xs flex-shrink-0">TM</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white truncate">Tamil Chartbusters</p>
+                                <p class="text-[11px] text-sky-300/65 truncate">Mix • Anirudh, ARR</p>
+                            </div>
+                        </div>
+                        <div onclick="openPlaylistDetail('Phonk Synthwave Late Night', 'Midnight Sapphire Mix', 'Phonk, Synthwave & Lo-Fi Beats')" class="p-2 rounded-2xl hover:bg-sky-900/40 cursor-pointer flex items-center gap-3 transition">
+                            <div class="w-10 h-10 rounded-xl bg-sky-950 border border-sky-400/20 flex items-center justify-center text-sky-300 font-bold text-xs flex-shrink-0">
+                                <i class="fa-solid fa-wave-square"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white truncate">Midnight Sapphire Mix</p>
+                                <p class="text-[11px] text-sky-300/65 truncate">Mix • Phonk & Synthwave</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 2. CENTER MAIN SCROLLABLE CANVAS -->
+            <div class="flex-1 min-w-0 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
+
+                <!-- Dynamic Color-Adaptive Translucent Blue Header Bar -->
+                <header id="center-sticky-header" class="sticky top-0 z-30 bg-[#060d1f]/65 backdrop-blur-2xl border-b border-sky-300/10 px-4 lg:px-6 py-3 flex items-center justify-between gap-3 transition-colors duration-300">
+                    <div class="flex items-center gap-2.5">
+                        <!-- Mobile Lightify Logo -->
+                        <div onclick="switchTab('home')" class="flex md:hidden items-center gap-2 cursor-pointer">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-[0_0_16px_rgba(56,189,248,0.5)]">
+                                <i class="fa-solid fa-bolt text-white text-xs"></i>
+                            </div>
+                            <span class="font-display font-extrabold text-lg tracking-tight bg-gradient-to-r from-white to-sky-300 bg-clip-text text-transparent">
+                                Lightify
+                            </span>
+                        </div>
+
+                        <!-- Back / Forward History Buttons -->
+                        <div class="hidden sm:flex items-center gap-1.5">
+                            <button onclick="historyBack()" class="w-8 h-8 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 transition tap-scale" title="Back">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <button onclick="historyForward()" class="w-8 h-8 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 transition tap-scale" title="Forward">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Quick Search Bar in Top Bar (Desktop/Tablet) -->
+                        <div class="hidden sm:flex relative w-60 lg:w-80">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-300/70 text-xs"></i>
+                            <input id="top-search-input" type="text" placeholder="What do you want to play?"
+                                class="w-full glass-pill focus:border-sky-400/60 rounded-full pl-9 pr-8 py-1.5 text-xs text-white placeholder-sky-200/50 outline-none transition">
+                            <button id="top-search-clear" onclick="clearTopSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sky-300/70 hover:text-white text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Actions: Install App Pill, Voice Search, Panel Toggle, Profile -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="openInstallModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-sky-400/20 to-blue-500/25 hover:from-sky-400/30 hover:to-blue-500/35 border border-sky-400/35 text-xs font-bold text-sky-200 flex items-center gap-1.5 transition tap-scale">
+                            <i class="fa-solid fa-mobile-screen-button text-sky-300 text-xs"></i>
+                            <span>Install App</span>
+                        </button>
+                        <button onclick="startVoiceSearch()" class="w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 transition tap-scale" title="Voice Search">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                        <button onclick="toggleRightPanel()" class="hidden xl:flex w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 items-center justify-center text-sky-200 transition tap-scale" title="Toggle Now Playing Sidebar">
+                            <i class="fa-solid fa-table-columns text-xs"></i>
+                        </button>
+                        <div class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full glass-pill border border-sky-400/25">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-[11px] font-bold text-slate-950">
+                                L
+                            </div>
+                            <span class="text-xs font-semibold text-sky-100 hidden lg:inline">Pro</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Scrollable Main Content Views -->
+                <div id="center-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 lg:p-6 pb-44 md:pb-8">
+
+                    <!-- =====================================================
+                         VIEW 1: SPOTIFY HOME SCREEN
+                         ===================================================== -->
+                    <main id="view-home" class="space-y-7">
+
+                        <!-- Top Filter Pills -->
+                        <div id="category-pills-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button onclick="selectCategoryPill(this, 'Malayalam Tamil Hindi Global Hits', 'All')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-950 shadow-[0_0_16px_rgba(56,189,248,0.45)] whitespace-nowrap transition tap-scale">
+                                All
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'Malayalam Top Hits 2026', 'Malayalam')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Malayalam
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'Tamil Trending Hits', 'Tamil')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Tamil
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'Hindi Bollywood Hits', 'Hindi')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Hindi
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'English Pop Top Hits', 'Global Pop')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Global Pop
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'Phonk Ultrafunk Bass', 'Phonk')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Phonk
+                            </button>
+                            <button onclick="selectCategoryPill(this, 'Chill Lo-Fi Beats', 'Lo-Fi')" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale">
+                                Lo-Fi
+                            </button>
+                        </div>
+
+                        <!-- 1. Good Greeting + Quick-Access 2x3 "Jump Back In" Grid -->
+                        <section class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h2 id="greeting-heading" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-white">
+                                    Good Afternoon
+                                </h2>
+                                <button onclick="playFeaturedSpotlight()" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold text-xs shadow-[0_4px_18px_rgba(56,189,248,0.4)] hover:scale-105 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play text-[10px]"></i> Play Mix
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                <div onclick="openLibrarySubView('liked')" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center flex-shrink-0">
+                                        <i class="fa-solid fa-heart text-white text-base"></i>
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Liked Songs</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Malayalam Top Hits 2026', 'Malayalam Viral 50', 'Top trending Malayalam tracks')" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center flex-shrink-0 font-display font-extrabold text-sm text-white">
+                                        ML
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Malayalam Viral</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Tamil Kollywood Hits', 'Kollywood Gold', 'Best of Anirudh, ARR & Tamil Pop')" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-800 flex items-center justify-center flex-shrink-0 font-display font-extrabold text-sm text-white">
+                                        TM
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Kollywood Gold</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Hindi Bollywood Trending', 'Bollywood Chill', 'Romantic & trending Hindi hits')" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-sky-500 to-teal-700 flex items-center justify-center flex-shrink-0 font-display font-extrabold text-sm text-white">
+                                        HI
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Bollywood Chill</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Phonk Drift Bass', 'Phonk & Drift', 'High-energy bass & phonk beats')" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-800 flex items-center justify-center flex-shrink-0 text-white">
+                                        <i class="fa-solid fa-bolt"></i>
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Phonk & Drift</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+
+                                <div onclick="playOfflineAmbientMix()" class="glass-card rounded-2xl overflow-hidden flex items-center gap-3 cursor-pointer group pr-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-cyan-400 to-sky-700 flex items-center justify-center flex-shrink-0 text-slate-950">
+                                        <i class="fa-solid fa-headphones"></i>
+                                    </div>
+                                    <span class="font-display font-bold text-xs sm:text-sm text-white truncate flex-1">Sapphire Focus</span>
+                                    <div class="spotify-play-fab w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg flex-shrink-0">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 2. Made For You Horizontal Mixes Carousel -->
+                        <section>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-display font-bold text-lg sm:text-xl text-white">Made For You</h3>
+                                <span class="text-xs text-sky-300/70 font-semibold">Daily Glass Mixes</span>
+                            </div>
+                            <div class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2">
+                                <div onclick="openPlaylistDetail('Sushin Shyam Dabzee Malayalam', 'Daily Mix 1', 'Sushin Shyam, Dabzee, Jakes Bejoy & more')" class="w-40 sm:w-44 flex-shrink-0 glass-card rounded-2xl p-3 cursor-pointer group">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-sky-500/40 to-blue-900 mb-2.5 flex items-end p-3 border border-sky-300/20">
+                                        <span class="font-display font-extrabold text-sm text-white leading-tight">Daily Mix 01</span>
+                                        <div class="spotify-play-fab absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-xl">
+                                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </div>
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Daily Mix 1</p>
+                                    <p class="text-[11px] text-sky-200/65 line-clamp-2 mt-0.5">Sushin Shyam, Dabzee, Vineeth Sreenivasan</p>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Anirudh Ravichander AR Rahman', 'Daily Mix 2', 'Anirudh Ravichander, A.R. Rahman & more')" class="w-40 sm:w-44 flex-shrink-0 glass-card rounded-2xl p-3 cursor-pointer group">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-cyan-500/40 to-indigo-900 mb-2.5 flex items-end p-3 border border-sky-300/20">
+                                        <span class="font-display font-extrabold text-sm text-white leading-tight">Daily Mix 02</span>
+                                        <div class="spotify-play-fab absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-xl">
+                                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </div>
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Daily Mix 2</p>
+                                    <p class="text-[11px] text-sky-200/65 line-clamp-2 mt-0.5">Anirudh Ravichander, A.R. Rahman, Yuvan</p>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Arijit Singh Pritam Hindi', 'Daily Mix 3', 'Arijit Singh, Pritam, Shreya Ghoshal')" class="w-40 sm:w-44 flex-shrink-0 glass-card rounded-2xl p-3 cursor-pointer group">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-blue-500/40 to-slate-900 mb-2.5 flex items-end p-3 border border-sky-300/20">
+                                        <span class="font-display font-extrabold text-sm text-white leading-tight">Daily Mix 03</span>
+                                        <div class="spotify-play-fab absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-xl">
+                                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </div>
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Daily Mix 3</p>
+                                    <p class="text-[11px] text-sky-200/65 line-clamp-2 mt-0.5">Arijit Singh, Pritam, Shreya Ghoshal</p>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('The Weeknd Dua Lipa Pop', 'Global Pop Mix', 'The Weeknd, Dua Lipa, Billie Eilish')" class="w-40 sm:w-44 flex-shrink-0 glass-card rounded-2xl p-3 cursor-pointer group">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-indigo-500/40 to-cyan-900 mb-2.5 flex items-end p-3 border border-sky-300/20">
+                                        <span class="font-display font-extrabold text-sm text-white leading-tight">Global Mix</span>
+                                        <div class="spotify-play-fab absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-xl">
+                                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </div>
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Global Pop Mix</p>
+                                    <p class="text-[11px] text-sky-200/65 line-clamp-2 mt-0.5">The Weeknd, Dua Lipa, Post Malone</p>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Synthwave Lofi Chill Study', 'Midnight Glass', 'Atmospheric Synthwave & Chill Lo-Fi')" class="w-40 sm:w-44 flex-shrink-0 glass-card rounded-2xl p-3 cursor-pointer group">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-sky-400/35 to-indigo-950 mb-2.5 flex items-end p-3 border border-sky-300/20">
+                                        <span class="font-display font-extrabold text-sm text-white leading-tight">Night Drive</span>
+                                        <div class="spotify-play-fab absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow-xl">
+                                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </div>
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Midnight Night Drive</p>
+                                    <p class="text-[11px] text-sky-200/65 line-clamp-2 mt-0.5">Synthwave, Lo-Fi & Ambient Electronics</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 3. Trending Now (Malayalam, Tamil, Hindi, Global) -->
+                        <section>
+                            <div class="flex items-center justify-between mb-3.5">
+                                <div>
+                                    <h3 id="main-section-heading" class="font-display font-bold text-lg sm:text-xl text-white">
+                                        Trending Now
+                                    </h3>
+                                    <p class="text-xs text-sky-300/65">Tap any track to play or open ••• menu for playlist options</p>
+                                </div>
+                                <button onclick="playAllCurrentTracks()" class="px-3.5 py-1.5 rounded-full glass-pill hover:bg-sky-500/20 text-xs font-semibold text-sky-200 flex items-center gap-1.5 tap-scale">
+                                    <i class="fa-solid fa-play text-[10px] text-sky-300"></i> Play All
+                                </button>
+                            </div>
+
+                            <div id="tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        </section>
+
+                        <!-- 4. Popular Artists (Circular Spotify Artist Cards) -->
+                        <section>
+                            <h3 class="font-display font-bold text-lg sm:text-xl text-white mb-3.5">Popular Artists</h3>
+                            <div class="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+                                <div onclick="openArtistProfile('Sushin Shyam')" class="w-32 sm:w-36 flex-shrink-0 glass-card rounded-2xl p-3 text-center cursor-pointer group">
+                                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-sky-400 to-blue-800 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg mb-2.5 border-2 border-sky-300/30">
+                                        SS
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Sushin Shyam</p>
+                                    <p class="text-[11px] text-sky-300/65">Artist</p>
+                                </div>
+
+                                <div onclick="openArtistProfile('Anirudh Ravichander')" class="w-32 sm:w-36 flex-shrink-0 glass-card rounded-2xl p-3 text-center cursor-pointer group">
+                                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-cyan-400 to-indigo-800 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg mb-2.5 border-2 border-sky-300/30">
+                                        AR
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Anirudh</p>
+                                    <p class="text-[11px] text-sky-300/65">Artist</p>
+                                </div>
+
+                                <div onclick="openArtistProfile('Arijit Singh')" class="w-32 sm:w-36 flex-shrink-0 glass-card rounded-2xl p-3 text-center cursor-pointer group">
+                                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-blue-400 to-slate-800 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg mb-2.5 border-2 border-sky-300/30">
+                                        AS
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">Arijit Singh</p>
+                                    <p class="text-[11px] text-sky-300/65">Artist</p>
+                                </div>
+
+                                <div onclick="openArtistProfile('A.R. Rahman')" class="w-32 sm:w-36 flex-shrink-0 glass-card rounded-2xl p-3 text-center cursor-pointer group">
+                                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-sky-300 to-blue-900 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg mb-2.5 border-2 border-sky-300/30">
+                                        ARR
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">A.R. Rahman</p>
+                                    <p class="text-[11px] text-sky-300/65">Artist</p>
+                                </div>
+
+                                <div onclick="openArtistProfile('The Weeknd')" class="w-32 sm:w-36 flex-shrink-0 glass-card rounded-2xl p-3 text-center cursor-pointer group">
+                                    <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-indigo-400 to-blue-950 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg mb-2.5 border-2 border-sky-300/30">
+                                        TW
+                                    </div>
+                                    <p class="font-display font-bold text-xs text-white truncate">The Weeknd</p>
+                                    <p class="text-[11px] text-sky-300/65">Artist</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 5. Recently Played Carousel -->
+                        <section id="home-recent-section" class="hidden">
+                            <h3 class="font-display font-bold text-lg sm:text-xl text-white mb-3">Recently Played</h3>
+                            <div id="home-recent-row" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2"></div>
+                        </section>
+                    </main>
+
+                    <!-- =====================================================
+                         VIEW 2: SPOTIFY SEARCH & TILTED BROWSE CATEGORIES
+                         ===================================================== -->
+                    <section id="view-search" class="hidden space-y-6">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-sky-300/70"></i>
+                            <input id="global-search-input" type="text" placeholder="What do you want to listen to? (Songs, artists, movies...)"
+                                class="w-full glass-pill focus:border-sky-400/70 rounded-full pl-11 pr-20 py-3.5 text-sm text-white placeholder-sky-200/50 outline-none transition">
+                            <span id="search-loader" class="hidden absolute right-11 top-1/2 -translate-y-1/2 text-sky-300 text-sm">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </span>
+                            <button id="search-clear-btn" onclick="clearGlobalSearch()" class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-sky-300/70 hover:text-white">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Search Results Container -->
+                        <div id="search-results-wrapper" class="hidden space-y-3">
+                            <h3 id="search-results-heading" class="font-display font-bold text-lg text-white">Top Results</h3>
+                            <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        </div>
+
+                        <!-- Spotify-Style Tilted-Artwork Browse Categories Grid -->
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white mb-3.5">Browse All</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                                <div onclick="openPlaylistDetail('Malayalam Super Hits 2026', 'Malayalam', 'Top Mollywood & Indie Hits')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-sky-500/60 to-blue-800/80 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Malayalam</span>
+                                    <div class="w-16 h-16 rounded-xl bg-sky-300/25 border border-white/20 flex items-center justify-center font-display font-black text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition">ML</div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Tamil Kollywood Chartbusters', 'Tamil', 'Kollywood Hits & Classics')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-cyan-500/60 to-indigo-800/80 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Tamil</span>
+                                    <div class="w-16 h-16 rounded-xl bg-cyan-300/25 border border-white/20 flex items-center justify-center font-display font-black text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition">TM</div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Hindi Bollywood Trending', 'Hindi', 'Bollywood Hits & Romantic')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-blue-500/60 to-slate-900/85 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Hindi</span>
+                                    <div class="w-16 h-16 rounded-xl bg-blue-300/25 border border-white/20 flex items-center justify-center font-display font-black text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition">HI</div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('English Pop Top Hits', 'Global Pop', 'Worldwide Chart Toppers')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-indigo-500/60 to-blue-950/90 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Global Pop</span>
+                                    <div class="w-16 h-16 rounded-xl bg-indigo-300/25 border border-white/20 flex items-center justify-center text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition"><i class="fa-solid fa-globe"></i></div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Phonk Drift Bass', 'Phonk & Drift', 'Aggressive Bass & Drift Phonk')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-purple-600/55 to-blue-950/90 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Phonk & Drift</span>
+                                    <div class="w-16 h-16 rounded-xl bg-purple-300/25 border border-white/20 flex items-center justify-center text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition"><i class="fa-solid fa-bolt"></i></div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Chill Lo-Fi Study Beats', 'Lo-Fi Chill', 'Warm Lo-Fi & Study Beats')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-teal-500/55 to-sky-950/90 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Lo-Fi Chill</span>
+                                    <div class="w-16 h-16 rounded-xl bg-teal-300/25 border border-white/20 flex items-center justify-center text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition"><i class="fa-solid fa-mug-hot"></i></div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Synthwave Retrowave Electronic', 'Synthwave', 'Neon Night Drive Synthwave')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-sky-400/55 to-indigo-950/90 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Synthwave</span>
+                                    <div class="w-16 h-16 rounded-xl bg-sky-200/25 border border-white/20 flex items-center justify-center text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition"><i class="fa-solid fa-wave-square"></i></div>
+                                </div>
+
+                                <div onclick="openPlaylistDetail('Indie Folk Acoustic Chill', 'Indie & Folk', 'Acoustic & Independent Artists')" class="relative h-28 rounded-2xl p-4 bg-gradient-to-br from-blue-400/55 to-cyan-950/90 border border-sky-300/25 overflow-hidden cursor-pointer group tap-scale">
+                                    <span class="font-display font-extrabold text-base text-white relative z-10">Indie & Folk</span>
+                                    <div class="w-16 h-16 rounded-xl bg-blue-200/25 border border-white/20 flex items-center justify-center text-white text-lg absolute -bottom-2 -right-2 rotate-[22deg] group-hover:rotate-[14deg] transition"><i class="fa-solid fa-guitar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         VIEW 3: YOUR LIBRARY (Playlists, Liked, History, Local)
+                         ===================================================== -->
+                    <section id="view-library" class="hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                <button onclick="openLibrarySubView('playlists')" id="lib-tab-playlists" class="px-4 py-2 rounded-full text-xs font-bold bg-sky-400 text-slate-950 whitespace-nowrap transition">
+                                    My Playlists (<span id="lib-playlists-count">0</span>)
+                                </button>
+                                <button onclick="openLibrarySubView('liked')" id="lib-tab-liked" class="px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sky-200 whitespace-nowrap transition">
+                                    Liked Songs (<span id="lib-liked-count">0</span>)
+                                </button>
+                                <button onclick="openLibrarySubView('history')" id="lib-tab-history" class="px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sky-200 whitespace-nowrap transition">
+                                    History (<span id="lib-history-count">0</span>)
+                                </button>
+                                <button onclick="openLibrarySubView('local')" id="lib-tab-local" class="px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sky-200 whitespace-nowrap transition">
+                                    Local Audio (<span id="lib-local-count">0</span>)
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="openCreatePlaylistModal()" class="px-3.5 py-2 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/35 text-xs font-bold text-sky-200 flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-plus text-sky-300"></i> New Playlist
+                                </button>
+                                <label for="local-file-input" class="px-3.5 py-2 rounded-full glass-pill hover:bg-sky-500/20 text-xs font-bold text-sky-200 cursor-pointer flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-upload text-sky-300"></i> Upload Audio
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="library-tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </section>
+
+                    <!-- =====================================================
+                         VIEW 4: SPOTIFY PLAYLIST / ALBUM / ARTIST DETAIL VIEW
+                         ===================================================== -->
+                    <section id="view-detail" class="hidden space-y-5">
+                        <!-- Dynamic Gradient Banner -->
+                        <div class="rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-sky-500/30 via-blue-700/25 to-slate-950/60 border border-sky-300/25 flex flex-col sm:flex-row sm:items-end gap-5">
+                            <div id="detail-artwork-box" class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-br from-sky-400 to-indigo-700 flex items-center justify-center shadow-2xl border border-sky-200/30 flex-shrink-0 overflow-hidden">
+                                <i class="fa-solid fa-music text-4xl text-white"></i>
+                            </div>
+                            <div class="space-y-2 flex-1 min-w-0">
+                                <span id="detail-badge" class="text-[11px] font-bold uppercase tracking-widest text-sky-300">Playlist</span>
+                                <h2 id="detail-title" class="font-display font-extrabold text-2xl sm:text-4xl text-white truncate">Playlist Title</h2>
+                                <p id="detail-subtitle" class="text-xs sm:text-sm text-sky-200/75">Curated tracks ready to stream</p>
+                                <div class="pt-2 flex items-center gap-3">
+                                    <button onclick="playDetailList()" class="px-6 py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_6px_22px_rgba(56,189,248,0.5)] flex items-center gap-2 transition tap-scale">
+                                        <i class="fa-solid fa-play"></i> Play
+                                    </button>
+                                    <button onclick="shuffleDetailList()" class="w-10 h-10 rounded-full glass-pill hover:bg-sky-500/20 text-sky-200 flex items-center justify-center transition tap-scale" title="Shuffle Play">
+                                        <i class="fa-solid fa-shuffle"></i>
+                                    </button>
+                                    <button id="detail-delete-btn" onclick="deleteActiveCustomPlaylist()" class="hidden px-3.5 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-xs font-semibold text-rose-200 transition">
+                                        Delete Playlist
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="detail-tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- 3. RIGHT NOW PLAYING & QUEUE SIDEBAR (Desktop XL+) -->
+            <aside id="right-now-playing-panel" class="hidden xl:flex xl:w-[320px] flex-shrink-0 glass-panel rounded-3xl p-4 flex-col justify-between overflow-hidden">
+                <div class="space-y-4 overflow-y-auto custom-scroll pr-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Now Playing</span>
+                        <span id="panel-sleep-indicator" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-400/30">
+                            <i class="fa-solid fa-moon mr-1"></i>Sleep On
+                        </span>
+                    </div>
+
+                    <!-- Artwork -->
+                    <div class="relative aspect-square w-full rounded-3xl overflow-hidden border border-sky-300/25 bg-sky-950/60 shadow-2xl">
+                        <img id="panel-cover-img" src="https://placehold.co/400x400/0a1936/7dd3fc?text=Lightify" alt="Cover" class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <h4 id="panel-track-title" class="font-display font-extrabold text-lg text-white truncate">Select a Song</h4>
+                            <p id="panel-track-artist" onclick="goToCurrentArtist()" class="text-xs text-sky-200/70 hover:text-sky-300 truncate mt-0.5 cursor-pointer">Worldwide Streaming Ready</p>
+                        </div>
+                        <button onclick="toggleLikeCurrent()" id="panel-like-btn" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-sky-300 flex-shrink-0">
+                            <i class="fa-regular fa-heart text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- About Artist Card -->
+                    <div class="p-3 rounded-2xl bg-sky-950/50 border border-sky-400/15 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">About the Artist</span>
+                            <button onclick="goToCurrentArtist()" class="text-[11px] font-semibold text-sky-300 hover:underline">Explore</button>
+                        </div>
+                        <p id="panel-artist-bio" class="text-xs text-sky-200/70 leading-relaxed">
+                            Streaming in luminous blue frosted glass audio with instant global catalog discovery.
+                        </p>
+                    </div>
+
+                    <!-- Visualizer Bars Canvas -->
+                    <div class="h-12 rounded-2xl bg-sky-950/50 border border-sky-400/15 overflow-hidden px-2">
+                        <canvas id="panel-visualizer-canvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Up Next Queue List -->
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-sky-300/80 mb-2">Next in Queue</h5>
+                        <div id="panel-queue-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- =========================================================
+             DESKTOP BOTTOM SPOTIFY-LIKE GLASS PLAYER BAR (md and up)
+             ========================================================= -->
+        <footer class="hidden md:flex glass-panel rounded-3xl px-5 py-3 items-center justify-between gap-4 border border-sky-400/20">
+            <!-- Left: Track Info + Like + Context Menu -->
+            <div class="flex items-center gap-3.5 w-[28%] min-w-0">
+                <div id="desk-cover-wrap" onclick="openFullPlayer()" class="w-12 h-12 rounded-2xl overflow-hidden bg-sky-950 border border-sky-300/25 flex-shrink-0 cursor-pointer spin-slow spin-paused">
+                    <img id="desk-player-img" src="https://placehold.co/120x120/0a1936/7dd3fc?text=♪" alt="Cover" class="w-full h-full object-cover">
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h4 id="desk-player-title" onclick="openFullPlayer()" class="font-display font-bold text-sm text-white truncate cursor-pointer hover:text-sky-300 transition">
+                        Lightify Ready
+                    </h4>
+                    <p id="desk-player-artist" onclick="goToCurrentArtist()" class="text-xs text-sky-200/65 hover:text-sky-300 truncate cursor-pointer">
+                        Search or pick any song
+                    </p>
+                </div>
+                <button onclick="toggleLikeCurrent()" id="desk-like-btn" class="text-sky-300/75 hover:text-sky-300 transition tap-scale" title="Save to Liked Songs">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <button onclick="openTrackContextMenu(currentTrack)" class="text-sky-300/75 hover:text-sky-300 transition tap-scale" title="More Options">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </button>
+            </div>
+
+            <!-- Center: Shuffle, Prev, Play/Pause, Next, Repeat + Timeline Scrubber -->
+            <div class="flex-1 max-w-xl flex flex-col items-center gap-1.5">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleShuffle()" id="desk-shuffle-btn" class="text-xs text-sky-200/65 hover:text-sky-300 transition" title="Shuffle">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    <button onclick="prevTrack()" class="text-sky-100 hover:text-sky-300 text-base transition tap-scale" title="Previous">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button onclick="togglePlayPause()" class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.5)] hover:scale-105 transition tap-scale" title="Play / Pause">
+                        <i id="desk-play-icon" class="fa-solid fa-play text-sm ml-0.5"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="text-sky-100 hover:text-sky-300 text-base transition tap-scale" title="Next">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <button onclick="cycleRepeatMode()" id="desk-repeat-btn" class="relative text-xs text-sky-200/65 hover:text-sky-300 transition" title="Repeat Mode">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span id="repeat-one-badge" class="hidden absolute -top-2 -right-2 text-[9px] font-extrabold text-sky-300">1</span>
+                    </button>
+                </div>
+
+                <div class="w-full flex items-center gap-2.5 text-[11px] font-mono text-sky-200/70">
+                    <span id="desk-current-time">0:00</span>
+                    <div class="relative flex-1 flex items-center">
+                        <input id="desk-progress-slider" type="range" min="0" max="100" value="0" class="w-full z-10">
+                        <div class="absolute inset-x-0 h-1.5 bg-sky-950/90 rounded-full overflow-hidden pointer-events-none">
+                            <div id="desk-progress-fill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-200 w-0 rounded-full"></div>
+                        </div>
+                    </div>
+                    <span id="desk-total-time">0:00</span>
+                </div>
+            </div>
+
+            <!-- Right: Volume + Mute + Expand Full Player -->
+            <div class="flex items-center justify-end gap-2.5 w-[24%]">
+                <button onclick="cyclePlaybackSpeed()" id="desk-speed-btn" class="px-2 py-0.5 rounded-full glass-pill text-[11px] font-mono font-bold text-sky-200 hover:text-white transition" title="Playback Speed">
+                    1.0x
+                </button>
+                <button onclick="toggleMute()" id="desk-mute-btn" class="text-sky-200/80 hover:text-sky-300 text-sm transition" title="Mute / Unmute">
+                    <i id="desk-volume-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <input id="desk-volume-slider" type="range" min="0" max="1" step="0.01" value="0.88" class="w-20 lg:w-24">
+                <button onclick="openFullPlayer()" class="w-8 h-8 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 text-xs transition" title="Expand Now Playing">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MOBILE FLOATING GLASS MINI-PLAYER + 4-TAB BOTTOM BAR (< md)
+         ========================================================= -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pointer-events-none">
+        <div class="max-w-md mx-auto flex flex-col gap-2 pointer-events-auto">
+            <!-- Floating Frosted Glass Mini-Player -->
+            <div class="glass-panel rounded-3xl p-2 pr-3 flex items-center justify-between gap-2 border border-sky-300/25 shadow-2xl">
+                <div onclick="openFullPlayer()" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                    <div id="mob-cover-spin" class="w-11 h-11 rounded-2xl overflow-hidden bg-sky-950 border border-sky-300/25 flex-shrink-0 spin-slow spin-paused">
+                        <img id="mob-player-img" src="https://placehold.co/120x120/0a1936/7dd3fc?text=♪" alt="Cover" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 id="mob-player-title" class="font-display font-bold text-xs text-white truncate">Lightify Ready</h4>
+                        <p id="mob-player-artist" class="text-[11px] text-sky-200/70 truncate">Tap to open player</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1 flex-shrink-0">
+                    <button onclick="toggleLikeCurrent()" id="mob-mini-like-btn" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sky-200 tap-scale">
+                        <i class="fa-regular fa-heart text-xs"></i>
+                    </button>
+                    <button onclick="togglePlayPause()" class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_18px_rgba(56,189,248,0.5)] tap-scale">
+                        <i id="mob-play-icon" class="fa-solid fa-play text-sm ml-0.5"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sky-100 tap-scale">
+                        <i class="fa-solid fa-forward-step text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile 4-Tab Bottom Navigation Bar: Home, Search, Your Library, Install App -->
+            <nav class="glass-panel rounded-full px-1.5 py-1.5 flex items-center justify-around border border-sky-300/20">
+                <button onclick="switchTab('home')" data-mob-tab="home" class="mob-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full bg-sky-400/20 text-sky-200 font-semibold text-[10px] transition">
+                    <i class="fa-solid fa-house text-xs"></i>
+                    <span>Home</span>
+                </button>
+                <button onclick="switchTab('search')" data-mob-tab="search" class="mob-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full text-sky-200/65 hover:text-white text-[10px] transition">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    <span>Search</span>
+                </button>
+                <button onclick="switchTab('library')" data-mob-tab="library" class="mob-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full text-sky-200/65 hover:text-white text-[10px] transition">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span>Your Library</span>
+                </button>
+                <button onclick="openInstallModal()" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full text-sky-300 hover:text-white font-semibold text-[10px] transition">
+                    <i class="fa-solid fa-download text-xs"></i>
+                    <span>Install App</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         FULL-SCREEN SPOTIFY NOW PLAYING SHEET
+         ========================================================= -->
+    <div id="full-player-modal" class="fixed inset-0 z-50 bg-[#040814]/90 backdrop-blur-2xl flex justify-center items-center p-3 sm:p-4 translate-y-full sheet-transition pointer-events-none">
+        <div class="w-full max-w-md max-h-[94vh] overflow-y-auto no-scrollbar glass-panel rounded-[32px] p-5 sm:p-6 border border-sky-300/25 flex flex-col justify-between gap-4 pointer-events-auto shadow-2xl">
+            <!-- Top Sheet Header -->
+            <div class="flex items-center justify-between">
+                <button onclick="closeFullPlayer()" class="w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 tap-scale">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </button>
+                <div class="text-center">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-sky-300/70 font-bold block">Playing From Lightify</span>
+                    <span id="full-source-label" class="text-xs font-semibold text-sky-200">Global Stream</span>
+                </div>
+                <button onclick="openTrackContextMenu(currentTrack)" class="w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 tap-scale">
+                    <i class="fa-solid fa-ellipsis text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Artwork + Equalizer Overlay -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-3xl overflow-hidden border border-sky-300/30 shadow-[0_18px_45px_rgba(14,165,233,0.35)] bg-sky-950">
+                <img id="full-player-img" src="https://placehold.co/400x400/0a1936/7dd3fc?text=Lightify" alt="Cover" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Title, Artist, Like & Add-to-Playlist -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <h2 id="full-player-title" class="font-display font-extrabold text-xl text-white truncate">Lightify Ready</h2>
+                    <p id="full-player-artist" onclick="closeFullPlayer(); goToCurrentArtist();" class="text-xs text-sky-200/70 hover:text-sky-300 truncate mt-0.5 cursor-pointer">Select a track to start</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openAddToPlaylistModal(currentTrack)" class="w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 tap-scale" title="Add to Playlist">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                    <button onclick="toggleLikeCurrent()" id="full-like-btn" class="w-9 h-9 rounded-full glass-pill hover:bg-sky-500/20 flex items-center justify-center text-sky-200 tap-scale" title="Like">
+                        <i class="fa-regular fa-heart text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Scrubber -->
+            <div>
+                <div class="relative flex items-center">
+                    <input id="full-progress-slider" type="range" min="0" max="100" value="0" class="w-full z-10">
+                    <div class="absolute inset-x-0 h-1.5 bg-sky-950 rounded-full overflow-hidden pointer-events-none">
+                        <div id="full-progress-fill" class="h-full bg-gradient-to-r from-sky-400 to-cyan-200 w-0 rounded-full"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono text-sky-200/70 mt-1">
+                    <span id="full-current-time">0:00</span>
+                    <span id="full-total-time">0:00</span>
+                </div>
+            </div>
+
+            <!-- Primary Transport Controls -->
+            <div class="flex items-center justify-between px-2">
+                <button onclick="toggleShuffle()" id="full-shuffle-btn" class="text-sky-200/65 hover:text-sky-300 text-base">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button onclick="prevTrack()" class="text-white hover:text-sky-300 text-xl tap-scale">
+                    <i class="fa-solid fa-backward-step"></i>
+                </button>
+                <button onclick="togglePlayPause()" class="w-14 h-14 rounded-full bg-gradient-to-br from-sky-300 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_25px_rgba(56,189,248,0.6)] tap-scale">
+                    <i id="full-play-icon" class="fa-solid fa-play text-lg ml-0.5"></i>
+                </button>
+                <button onclick="nextTrack()" class="text-white hover:text-sky-300 text-xl tap-scale">
+                    <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <button onclick="cycleRepeatMode()" id="full-repeat-btn" class="text-sky-200/65 hover:text-sky-300 text-base">
+                    <i class="fa-solid fa-repeat"></i>
+                </button>
+            </div>
+
+            <!-- Spotify Sheet Extras: Sleep Timer, Playback Speed, Lyrics/Credits, Queue -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+                <button onclick="cycleSleepTimer()" id="full-sleep-btn" class="py-2 px-1 rounded-2xl glass-pill hover:bg-sky-500/20 text-[10px] font-semibold text-sky-200 flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-moon text-sky-300"></i>
+                    <span id="full-sleep-label">Sleep Off</span>
+                </button>
+                <button onclick="cyclePlaybackSpeed()" id="full-speed-btn" class="py-2 px-1 rounded-2xl glass-pill hover:bg-sky-500/20 text-[10px] font-semibold text-sky-200 flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-gauge-high text-sky-300"></i>
+                    <span id="full-speed-label">1.0x Speed</span>
+                </button>
+                <button onclick="toggleSheetDrawer('credits')" class="py-2 px-1 rounded-2xl glass-pill hover:bg-sky-500/20 text-[10px] font-semibold text-sky-200 flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-align-left text-sky-300"></i>
+                    <span>Credits</span>
+                </button>
+                <button onclick="toggleSheetDrawer('queue')" class="py-2 px-1 rounded-2xl glass-pill hover:bg-sky-500/20 text-[10px] font-semibold text-sky-200 flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-list-ol text-sky-300"></i>
+                    <span>Queue</span>
+                </button>
+            </div>
+
+            <!-- Expandable Credits / Queue Sub-Drawer inside Full Player -->
+            <div id="full-sheet-drawer" class="hidden p-3 rounded-2xl bg-sky-950/60 border border-sky-400/20 text-xs space-y-2 max-h-40 overflow-y-auto custom-scroll"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SPOTIFY THREE-DOT TRACK CONTEXT MENU MODAL
+         ========================================================= -->
+    <div id="context-menu-modal" onclick="closeContextMenu()" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden items-end sm:items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm glass-panel rounded-3xl p-5 border border-sky-300/25 space-y-3 shadow-2xl">
+            <div class="flex items-center gap-3 pb-2 border-b border-sky-300/15">
+                <img id="ctx-img" src="https://placehold.co/100x100/0a1936/7dd3fc?text=♪" alt="" class="w-12 h-12 rounded-xl object-cover">
+                <div class="min-w-0 flex-1">
+                    <h4 id="ctx-title" class="font-display font-bold text-sm text-white truncate">Track</h4>
+                    <p id="ctx-artist" class="text-xs text-sky-200/70 truncate">Artist</p>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <button onclick="ctxAction('like')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-sky-400/15 text-sm font-medium text-white transition">
+                    <i class="fa-solid fa-heart text-sky-400 w-4"></i>
+                    <span id="ctx-like-label">Save to Liked Songs</span>
+                </button>
+                <button onclick="ctxAction('playlist')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-sky-400/15 text-sm font-medium text-white transition">
+                    <i class="fa-solid fa-circle-plus text-sky-300 w-4"></i>
+                    <span>Add to Playlist</span>
+                </button>
+                <button onclick="ctxAction('queue')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-sky-400/15 text-sm font-medium text-white transition">
+                    <i class="fa-solid fa-list-ul text-sky-300 w-4"></i>
+                    <span>Add to Queue</span>
+                </button>
+                <button onclick="ctxAction('artist')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-sky-400/15 text-sm font-medium text-white transition">
+                    <i class="fa-solid fa-user-astronaut text-sky-300 w-4"></i>
+                    <span>Go to Artist</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         CREATE PLAYLIST / ADD TO PLAYLIST MODAL
+         ========================================================= -->
+    <div id="playlist-modal" onclick="closePlaylistModal()" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm glass-panel rounded-3xl p-5 border border-sky-300/25 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="playlist-modal-title" class="font-display font-bold text-base text-white">Create Playlist</h3>
+                <button onclick="closePlaylistModal()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-sky-200">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <input id="new-playlist-name-input" type="text" placeholder="My Sapphire Mix..."
+                    class="flex-1 glass-pill rounded-full px-4 py-2 text-xs text-white placeholder-sky-200/50 outline-none focus:border-sky-400">
+                <button onclick="createNewPlaylist()" class="px-4 py-2 rounded-full bg-sky-400 text-slate-950 font-bold text-xs hover:bg-sky-300 transition">
+                    Create
+                </button>
+            </div>
+
+            <div id="existing-playlists-picker" class="space-y-1.5 max-h-52 overflow-y-auto custom-scroll"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         INSTALL APP / ANDROID APK & PWA PACKAGING CENTER MODAL
+         ========================================================= -->
+    <div id="install-app-modal" onclick="closeInstallModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xl hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scroll glass-panel rounded-[32px] p-6 border border-sky-300/30 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.5)]">
+                        <i class="fa-solid fa-bolt text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg text-white">Install Lightify App</h3>
+                        <p class="text-xs text-sky-200/70">Standalone App & Android APK Packaging</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-sky-200">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- 1. One-Click Native PWA Install Prompt -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-500/20 to-blue-600/20 border border-sky-400/30 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-white"><i class="fa-solid fa-mobile-screen-button text-sky-300 mr-1.5"></i>1. Install as Native Standalone App (PWA)</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 font-bold">Recommended</span>
+                </div>
+                <p class="text-xs text-sky-200/80 leading-relaxed">
+                    Installs Lightify directly onto your Android, iOS, Windows, or Mac home screen with full-screen standalone mode and lock-screen media controls.
+                </p>
+                <button id="native-pwa-install-btn" onclick="triggerNativeInstall()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold text-xs shadow-[0_6px_20px_rgba(56,189,248,0.45)] hover:scale-[1.01] transition">
+                    <i class="fa-solid fa-download mr-1.5"></i> Install Lightify Now
+                </button>
+                <p class="text-[11px] text-sky-300/70">
+                    <strong>iOS Safari:</strong> Tap <em>Share</em> &rarr; <em>Add to Home Screen</em>. <strong>Android Chrome:</strong> Tap <em>&#8942; Menu</em> &rarr; <em>Install App</em>.
+                </p>
+            </div>
+
+            <!-- 2. Download Standalone Lightify.html -->
+            <div class="p-4 rounded-2xl bg-sky-950/50 border border-sky-400/20 space-y-2.5">
+                <span class="text-xs font-bold text-white block"><i class="fa-solid fa-file-code text-sky-300 mr-1.5"></i>2. Download Complete App Bundle (Lightify.html)</span>
+                <p class="text-xs text-sky-200/75 leading-relaxed">
+                    Download the self-contained single-file app bundle to run offline or package into an Android <code>.apk</code>.
+                </p>
+                <button onclick="downloadStandaloneHtml()" class="w-full py-2.5 rounded-full glass-pill hover:bg-sky-500/25 border border-sky-400/35 text-sky-100 font-bold text-xs transition">
+                    <i class="fa-solid fa-file-arrow-down text-sky-300 mr-1.5"></i> Download Lightify.html
+                </button>
+            </div>
+
+            <!-- 3. Android APK Guide -->
+            <div class="p-4 rounded-2xl bg-sky-950/50 border border-sky-400/20 space-y-2">
+                <span class="text-xs font-bold text-white block"><i class="fa-brands fa-android text-sky-300 mr-1.5"></i>3. Convert to Native Android .APK</span>
+                <ol class="text-xs text-sky-200/80 space-y-1.5 list-decimal list-inside leading-relaxed">
+                    <li><strong>Fastest (PWABuilder):</strong> Host <code>Lightify.html</code> on Vercel/Netlify/GitHub Pages, paste the URL into <strong>pwabuilder.com</strong>, and download a signed Android <code>.apk</code>.</li>
+                    <li><strong>Capacitor / Android Studio:</strong> Place <code>Lightify.html</code> as <code>www/index.html</code>, run <code>npx cap add android && npx cap sync</code>, and build your release APK in Android Studio.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input & Audio Element & Toast Box -->
+    <input type="file" id="local-file-input" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" multiple class="hidden">
+    <div id="toast-box" class="fixed top-16 right-4 z-[60] pointer-events-none flex flex-col items-end gap-2"></div>
+    <audio id="lightify-audio" preload="auto"></audio>
+
+    <script>
+        /**
+         * Lightify — Complete Spotify-Style Installable Progressive Web App (PWA)
+         * Luminous midnight-sapphire & cyan-blue transparent frosted-glass aesthetic.
+         */
+
+        const SAAVN_MIRRORS = [
+            'https://saavn.dev/api/search/songs',
+            'https://jiosaavn-api-privatecvc2.vercel.app/search/songs',
+            'https://saavn.me/search/songs'
+        ];
+
+        // Guaranteed zero-network procedural Web Audio API fallback tracks
+        const PROCEDURAL_TRACKS = [
+            {
+                id: 'proc-1',
+                title: 'Sapphire Horizon (Offline Synth)',
+                artist: 'Lightify Sound Engine',
+                album: 'Midnight Sapphire',
+                duration: 180,
+                cover: 'https://placehold.co/300x300/061638/7dd3fc?text=Sapphire',
+                streamUrl: 'procedural://sapphire',
+                source: 'Built-In Synth Engine'
+            },
+            {
+                id: 'proc-2',
+                title: 'Cyan Mist Lo-Fi (Offline Synth)',
+                artist: 'Lightify Sound Engine',
+                album: 'Blue Glass Focus',
+                duration: 180,
+                cover: 'https://placehold.co/300x300/08204a/38bdf8?text=Cyan+Mist',
+                streamUrl: 'procedural://cyan',
+                source: 'Built-In Synth Engine'
+            }
+        ];
+
+        let catalogTracks = [];
+        let searchResults = [];
+        let detailTracks = [];
+        let activeCustomPlaylistId = null;
+
+        let likedTracks = JSON.parse(localStorage.getItem('lightify_liked_v2') || '[]');
+        let historyTracks = JSON.parse(localStorage.getItem('lightify_history_v2') || '[]');
+        let customPlaylists = JSON.parse(localStorage.getItem('lightify_playlists_v2') || '[]');
+        let localTracks = [];
+
+        let navHistory = ['home'];
+        let navPointer = 0;
+
+        let currentQueue = [];
+        let currentIndex = -1;
+        let currentTrack = null;
+        let contextMenuTargetTrack = null;
+        let pendingPlaylistTrack = null;
+
+        let isPlaying = false;
+        let isShuffle = false;
+        let repeatMode = 0; // 0 = off, 1 = all, 2 = one
+        let playbackSpeed = 1.0;
+        let sleepTimerMinutes = 0;
+        let sleepTimerHandle = null;
+        let lastVolume = 0.88;
+        let currentTab = 'home';
+        let currentLibrarySub = 'playlists';
+        let searchDebounce = null;
+        let deferredInstallPrompt = null;
+
+        // Procedural Web Audio API Fallback Engine
+        let procAudioCtx = null;
+        let procInterval = null;
+        let procStep = 0;
+        let procElapsed = 0;
+
+        const audio = document.getElementById('lightify-audio');
+
+        // ==========================================
+        // 1. DYNAMIC PWA MANIFEST & SERVICE WORKER
+        // ==========================================
+        function setupPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="#060d1f"/><rect x="28" y="28" width="456" height="456" rx="95" fill="url(#g)" opacity="0.22"/><polygon points="278 76 112 280 256 280 234 436 400 232 256 232 278 76" fill="#38bdf8"/></svg>`;
+            const iconDataUri = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            const manifestObj = {
+                name: 'Lightify — Blue Glass Music',
+                short_name: 'Lightify',
+                description: 'Spotify-inspired luminous blue transparent glass music streaming app',
+                start_url: location.href,
+                display: 'standalone',
+                background_color: '#040814',
+                theme_color: '#060d1f',
+                orientation: 'any',
+                icons: [
+                    { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            document.getElementById('pwa-manifest-link').href = URL.createObjectURL(manifestBlob);
+
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                const swCode = `
+                    self.addEventListener('install', e => self.skipWaiting());
+                    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', e => {});
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+        }
+
+        async function triggerNativeInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('Installing Lightify App...');
+                }
+                deferredInstallPrompt = null;
+            } else {
+                showToast('Use your browser menu: "Install App" or "Add to Home Screen"');
+            }
+        }
+
+        function downloadStandaloneHtml() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Lightify.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded Lightify.html');
+        }
+
+        function openInstallModal() {
+            const m = document.getElementById('install-app-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeInstallModal() {
+            const m = document.getElementById('install-app-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 2. WORLDWIDE STREAMING & PROCEDURAL FALLBACK
+        // ==========================================
+        function decodeHtml(str) {
+            if (!str) return '';
+            const txt = document.createElement('textarea');
+            txt.innerHTML = str;
+            return txt.value;
+        }
+
+        function pickSaavnStream(downloadUrl) {
+            if (!Array.isArray(downloadUrl)) return '';
+            for (const q of ['320kbps', '160kbps', '96kbps']) {
+                const hit = downloadUrl.find(d => d.quality === q && (d.url || d.link));
+                if (hit) return hit.url || hit.link;
+            }
+            const last = downloadUrl[downloadUrl.length - 1];
+            return last ? (last.url || last.link || '') : '';
+        }
+
+        function pickSaavnArt(images) {
+            if (!Array.isArray(images)) return '';
+            for (const q of ['500x500', '150x150']) {
+                const hit = images.find(img => img.quality === q && (img.url || img.link));
+                if (hit) return hit.url || hit.link;
+            }
+            const last = images[images.length - 1];
+            return last ? (last.url || last.link || '') : '';
+        }
+
+        async function searchSaavn(query, limit = 18) {
+            for (const endpoint of SAAVN_MIRRORS) {
+                try {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 4500);
+                    const res = await fetch(`${endpoint}?query=${encodeURIComponent(query)}&limit=${limit}`, {
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeout);
+                    if (!res.ok) continue;
+
+                    const data = await res.json();
+                    const rawList = data?.data?.results || data?.results || [];
+                    if (!Array.isArray(rawList) || !rawList.length) continue;
+
+                    const tracks = rawList.map((item, idx) => {
+                        const url = pickSaavnStream(item.downloadUrl);
+                        if (!url) return null;
+                        const artist = item.artists?.primary
+                            ? item.artists.primary.map(a => a.name).join(', ')
+                            : (item.primaryArtists || item.singers || 'Unknown Artist');
+                        return {
+                            id: 'sv-' + (item.id || `${idx}-${Date.now()}`),
+                            title: decodeHtml(item.name || item.title || 'Untitled'),
+                            artist: decodeHtml(artist),
+                            album: decodeHtml(item.album?.name || item.album || 'Single'),
+                            duration: parseInt(item.duration, 10) || 180,
+                            cover: pickSaavnArt(item.image) || 'https://placehold.co/300x300/0a1936/7dd3fc?text=Lightify',
+                            streamUrl: url,
+                            source: 'Cloud Stream'
+                        };
+                    }).filter(Boolean);
+
+                    if (tracks.length > 0) return tracks;
+                } catch (err) {}
+            }
+            return [];
+        }
+
+        async function searchITunes(query, limit = 18) {
+            try {
+                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=${limit}`);
+                if (!res.ok) return [];
+                const json = await res.json();
+                return (json?.results || []).map(item => {
+                    if (!item.previewUrl) return null;
+                    return {
+                        id: 'it-' + item.trackId,
+                        title: item.trackName || 'Untitled',
+                        artist: item.artistName || 'Unknown Artist',
+                        album: item.collectionName || 'Single',
+                        duration: Math.round((item.trackTimeMillis || 30000) / 1000),
+                        cover: item.artworkUrl100 ? item.artworkUrl100.replace('100x100bb', '400x400bb') : 'https://placehold.co/300x300/0a1936/7dd3fc?text=Lightify',
+                        streamUrl: item.previewUrl,
+                        source: 'iTunes Global'
+                    };
+                }).filter(Boolean);
+            } catch (err) {
+                return [];
+            }
+        }
+
+        async function fetchWorldwideSongs(query, limit = 18) {
+            let tracks = await searchSaavn(query, limit);
+            if (!tracks.length) tracks = await searchITunes(query, limit);
+            if (!tracks.length) {
+                showToast('Loaded built-in Sapphire Synth fallback');
+                return PROCEDURAL_TRACKS;
+            }
+            return tracks;
+        }
+
+        // Procedural Web Audio API Synthesizer (Zero-Network Guaranteed Playback)
+        function stopProceduralAudio() {
+            if (procInterval) {
+                clearInterval(procInterval);
+                procInterval = null;
+            }
+        }
+
+        function startProceduralAudio(mode = 'sapphire') {
+            stopProceduralAudio();
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!procAudioCtx) procAudioCtx = new AudioCtx();
+            if (procAudioCtx.state === 'suspended') procAudioCtx.resume();
+
+            const scale = mode === 'cyan'
+                ? [220, 261.63, 293.66, 329.63, 392.00, 440.00]
+                : [196.00, 246.94, 293.66, 369.99, 440.00, 587.33];
+
+            procStep = 0;
+            procElapsed = 0;
+
+            const triggerNote = () => {
+                if (!isPlaying) return;
+                const now = procAudioCtx.currentTime;
+                const osc = procAudioCtx.createOscillator();
+                const gain = procAudioCtx.createGain();
+                osc.type = procStep % 4 === 0 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(scale[procStep % scale.length], now);
+
+                const vol = Math.max(0.01, audio.volume * 0.14);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+
+                osc.connect(gain);
+                gain.connect(procAudioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.9);
+
+                procStep++;
+                procElapsed += 0.55;
+                syncScrubber(procElapsed % 180, 180);
+            };
+
+            triggerNote();
+            procInterval = setInterval(triggerNote, 550);
+        }
+
+        function playOfflineAmbientMix() {
+            playTrackAt(0, PROCEDURAL_TRACKS);
+        }
+
+        // ==========================================
+        // 3. INITIALIZATION & GREETING
+        // ==========================================
+        async function initLightify() {
+            setupPWA();
+            setDynamicGreeting();
+            updateLibraryBadges();
+            renderSidebarCustomPlaylists();
+            renderHomeRecentlyPlayed();
+            renderSkeletonGrid('tracks-grid');
+
+            // Dynamic header opacity on scroll
+            const scrollBox = document.getElementById('center-scroll-container');
+            const headerBar = document.getElementById('center-sticky-header');
+            scrollBox.addEventListener('scroll', () => {
+                if (scrollBox.scrollTop > 24) {
+                    headerBar.style.backgroundColor = 'rgba(6, 13, 31, 0.9)';
+                } else {
+                    headerBar.style.backgroundColor = 'rgba(6, 13, 31, 0.62)';
+                }
+            });
+
+            const songs = await fetchWorldwideSongs('Malayalam Tamil Hindi Global Hits', 18);
+            catalogTracks = songs;
+            currentQueue = songs;
+            if (songs.length > 0) {
+                currentTrack = songs[0];
+                currentIndex = 0;
+                syncAllPlayerUI(currentTrack);
+            }
+            renderTrackCards('tracks-grid', catalogTracks);
+            renderQueuePanel();
+            animateVisualizer();
+        }
+
+        function setDynamicGreeting() {
+            const hr = new Date().getHours();
+            const text = hr < 12 ? 'Good Morning' : (hr < 17 ? 'Good Afternoon' : 'Good Evening');
+            const el = document.getElementById('greeting-heading');
+            if (el) el.textContent = text;
+        }
+
+        function renderSkeletonGrid(containerId) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = Array(6).fill(0).map(() => `
+                <div class="glass-card rounded-2xl p-3 flex items-center gap-3 animate-pulse">
+                    <div class="w-14 h-14 rounded-xl bg-sky-400/15 flex-shrink-0"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="h-3.5 bg-sky-300/15 rounded w-3/4"></div>
+                        <div class="h-2.5 bg-sky-300/10 rounded w-1/2"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTrackCards(containerId, list) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            if (!list || !list.length) {
+                el.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-sky-200/70">
+                        No songs in this list yet. Search or add tracks anytime!
+                    </div>
+                `;
+                return;
+            }
+
+            window['_gridData_' + containerId] = list;
+
+            el.innerHTML = list.map((track, idx) => {
+                const active = currentTrack && currentTrack.id === track.id;
+                const liked = isTrackLiked(track.id);
+                return `
+                    <div onclick="playTrackAt(${idx}, window['_gridData_${containerId}'])"
+                        class="glass-card rounded-2xl p-3 flex items-center gap-3 cursor-pointer group tap-scale ${active ? 'border-sky-400/60 bg-sky-500/15' : ''}">
+                        <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-sky-950 border border-sky-300/15 flex-shrink-0">
+                            <img src="${track.cover}" alt="" loading="lazy" class="w-full h-full object-cover"
+                                onerror="this.src='https://placehold.co/150x150/0a1936/7dd3fc?text=♪'">
+                            ${active && isPlaying ? `
+                                <div class="absolute inset-0 bg-slate-950/60 flex items-end justify-center gap-1 pb-2.5">
+                                    <span class="eq-bar h-3"></span>
+                                    <span class="eq-bar h-5"></span>
+                                    <span class="eq-bar h-3.5"></span>
+                                </div>
+                            ` : `
+                                <div class="spotify-play-fab absolute inset-0 bg-slate-950/45 flex items-center justify-center">
+                                    <div class="w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center shadow">
+                                        <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-display font-bold text-sm truncate ${active ? 'text-sky-300' : 'text-white'}">${escapeHtml(track.title)}</h4>
+                            <p class="text-xs text-sky-200/65 truncate mt-0.5">${escapeHtml(track.artist)}</p>
+                        </div>
+                        <div class="flex items-center gap-0.5 flex-shrink-0">
+                            <button onclick="event.stopPropagation(); toggleLikeFromGrid('${containerId}', ${idx})"
+                                class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition ${liked ? 'text-sky-400' : 'text-sky-200/50'}" title="Save to Liked">
+                                <i class="${liked ? 'fa-solid' : 'fa-regular'} fa-heart text-xs"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); openTrackContextMenu(window['_gridData_${containerId}'][${idx}])"
+                                class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sky-200/65 hover:text-white transition" title="More Options">
+                                <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function refreshActiveViews() {
+            if (currentTab === 'home') renderTrackCards('tracks-grid', catalogTracks);
+            if (currentTab === 'search') renderTrackCards('search-results-grid', searchResults);
+            if (currentTab === 'library') renderLibraryGrid();
+            if (currentTab === 'detail') renderTrackCards('detail-tracks-grid', detailTracks);
+            renderQueuePanel();
+            renderHomeRecentlyPlayed();
+        }
+
+        // ==========================================
+        // 4. PLAYBACK ENGINE + MEDIA SESSION API
+        // ==========================================
+        function playTrackAt(index, list) {
+            if (!list || index < 0 || index >= list.length) return;
+            currentQueue = list;
+            currentIndex = index;
+            currentTrack = list[index];
+
+            audio.pause();
+            stopProceduralAudio();
+            recordHistory(currentTrack);
+            syncAllPlayerUI(currentTrack);
+            updateMediaSession(currentTrack);
+
+            if (currentTrack.streamUrl && currentTrack.streamUrl.startsWith('procedural://')) {
+                isPlaying = true;
+                syncPlayStateIcons();
+                refreshActiveViews();
+                startProceduralAudio(currentTrack.streamUrl.includes('cyan') ? 'cyan' : 'sapphire');
+                showToast(`Playing "${currentTrack.title}"`);
+                return;
+            }
+
+            audio.src = currentTrack.streamUrl;
+            audio.playbackRate = playbackSpeed;
+            showToast(`Playing "${currentTrack.title}"`);
+
+            audio.play().then(() => {
+                isPlaying = true;
+                syncPlayStateIcons();
+                refreshActiveViews();
+            }).catch(() => {
+                isPlaying = true;
+                syncPlayStateIcons();
+                refreshActiveViews();
+                startProceduralAudio('sapphire');
+                showToast('Stream fallback active — playing Sapphire Synth');
+            });
+        }
+
+        function updateMediaSession(track) {
+            if (!('mediaSession' in navigator) || !track) return;
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.title,
+                    artist: track.artist,
+                    album: track.album || 'Lightify',
+                    artwork: [
+                        { src: track.cover, sizes: '512x512', type: 'image/jpeg' }
+                    ]
+                });
+                navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
+                navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+                navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+                navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
+                navigator.mediaSession.setActionHandler('seekto', (details) => {
+                    if (details.seekTime != null && !isNaN(audio.duration)) {
+                        audio.currentTime = details.seekTime;
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function playAllCurrentTracks() {
+            if (catalogTracks.length > 0) playTrackAt(0, catalogTracks);
+        }
+
+        function playFeaturedSpotlight() {
+            if (catalogTracks.length > 0) playTrackAt(0, catalogTracks);
+            else playOfflineAmbientMix();
+        }
+
+        function togglePlayPause() {
+            if (!currentTrack) {
+                if (catalogTracks.length > 0) playTrackAt(0, catalogTracks);
+                else playOfflineAmbientMix();
+                return;
+            }
+
+            if (currentTrack.streamUrl && currentTrack.streamUrl.startsWith('procedural://')) {
+                isPlaying = !isPlaying;
+                if (isPlaying) startProceduralAudio(currentTrack.streamUrl.includes('cyan') ? 'cyan' : 'sapphire');
+                else stopProceduralAudio();
+                syncPlayStateIcons();
+                refreshActiveViews();
+                return;
+            }
+
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                syncPlayStateIcons();
+                refreshActiveViews();
+            } else {
+                if (!audio.src) audio.src = currentTrack.streamUrl;
+                audio.play().then(() => {
+                    isPlaying = true;
+                    syncPlayStateIcons();
+                    refreshActiveViews();
+                }).catch(() => {
+                    isPlaying = true;
+                    startProceduralAudio('sapphire');
+                    syncPlayStateIcons();
+                });
+            }
+        }
+
+        function nextTrack() {
+            if (!currentQueue.length) return;
+            let nextIdx;
+            if (isShuffle && currentQueue.length > 1) {
+                do { nextIdx = Math.floor(Math.random() * currentQueue.length); } while (nextIdx === currentIndex);
+            } else {
+                nextIdx = (currentIndex + 1) % currentQueue.length;
+            }
+            playTrackAt(nextIdx, currentQueue);
+        }
+
+        function prevTrack() {
+            if (audio.currentTime > 3) {
+                audio.currentTime = 0;
+                return;
+            }
+            if (!currentQueue.length) return;
+            const prevIdx = (currentIndex - 1 + currentQueue.length) % currentQueue.length;
+            playTrackAt(prevIdx, currentQueue);
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            ['desk-shuffle-btn', 'full-shuffle-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('text-sky-400', isShuffle);
+            });
+            showToast(isShuffle ? 'Shuffle On' : 'Shuffle Off');
+        }
+
+        function cycleRepeatMode() {
+            repeatMode = (repeatMode + 1) % 3;
+            const badge = document.getElementById('repeat-one-badge');
+            if (badge) badge.classList.toggle('hidden', repeatMode !== 2);
+            ['desk-repeat-btn', 'full-repeat-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('text-sky-400', repeatMode > 0);
+            });
+            showToast(['Repeat Off', 'Repeat All', 'Repeat One'][repeatMode]);
+        }
+
+        function cyclePlaybackSpeed() {
+            const speeds = [1.0, 1.25, 1.5, 0.85];
+            playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length];
+            audio.playbackRate = playbackSpeed;
+            const label = playbackSpeed.toFixed(2).replace('.00', '.0') + 'x';
+            document.getElementById('desk-speed-btn').textContent = label;
+            document.getElementById('full-speed-label').textContent = label + ' Speed';
+            showToast(`Playback Speed: ${label}`);
+        }
+
+        function cycleSleepTimer() {
+            const options = [0, 15, 30, 60];
+            sleepTimerMinutes = options[(options.indexOf(sleepTimerMinutes) + 1) % options.length];
+            clearTimeout(sleepTimerHandle);
+
+            const ind = document.getElementById('panel-sleep-indicator');
+            const lbl = document.getElementById('full-sleep-label');
+
+            if (sleepTimerMinutes === 0) {
+                ind.classList.add('hidden');
+                lbl.textContent = 'Sleep Off';
+                showToast('Sleep Timer Off');
+            } else {
+                ind.classList.remove('hidden');
+                lbl.textContent = `Sleep ${sleepTimerMinutes}m`;
+                showToast(`Sleep Timer set for ${sleepTimerMinutes} minutes`);
+                sleepTimerHandle = setTimeout(() => {
+                    if (isPlaying) togglePlayPause();
+                    sleepTimerMinutes = 0;
+                    ind.classList.add('hidden');
+                    lbl.textContent = 'Sleep Off';
+                    showToast('Sleep Timer paused playback');
+                }, sleepTimerMinutes * 60 * 1000);
+            }
+        }
+
+        function toggleMute() {
+            if (audio.volume > 0) {
+                lastVolume = audio.volume;
+                audio.volume = 0;
+                document.getElementById('desk-volume-slider').value = 0;
+            } else {
+                audio.volume = lastVolume || 0.85;
+                document.getElementById('desk-volume-slider').value = audio.volume;
+            }
+            updateVolumeIcon();
+        }
+
+        function updateVolumeIcon() {
+            const icon = document.getElementById('desk-volume-icon');
+            if (!icon) return;
+            if (audio.volume === 0) icon.className = 'fa-solid fa-volume-xmark text-sky-400';
+            else if (audio.volume < 0.5) icon.className = 'fa-solid fa-volume-low';
+            else icon.className = 'fa-solid fa-volume-high';
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (!isNaN(audio.duration) && audio.duration > 0) {
+                syncScrubber(audio.currentTime, audio.duration);
+            }
+        });
+
+        audio.addEventListener('ended', () => {
+            if (repeatMode === 2) {
+                audio.currentTime = 0;
+                audio.play();
+            } else if (repeatMode === 1 || currentIndex < currentQueue.length - 1) {
+                nextTrack();
+            } else {
+                isPlaying = false;
+                syncPlayStateIcons();
+            }
+        });
+
+        ['desk-progress-slider', 'full-progress-slider'].forEach(id => {
+            const slider = document.getElementById(id);
+            if (!slider) return;
+            slider.addEventListener('input', (e) => {
+                if (!audio.duration || isNaN(audio.duration)) return;
+                const pos = (parseFloat(e.target.value) / 100) * audio.duration;
+                audio.currentTime = pos;
+                syncScrubber(pos, audio.duration);
+            });
+        });
+
+        document.getElementById('desk-volume-slider').addEventListener('input', (e) => {
+            audio.volume = parseFloat(e.target.value);
+            if (audio.volume > 0) lastVolume = audio.volume;
+            updateVolumeIcon();
+        });
+
+        // ==========================================
+        // 5. UI SYNC, SHEET DRAWERS & DETAIL VIEWS
+        // ==========================================
+        function syncAllPlayerUI(track) {
+            if (!track) return;
+            const art = track.cover || 'https://placehold.co/300x300/0a1936/7dd3fc?text=Lightify';
+
+            ['desk-player-img', 'mob-player-img', 'full-player-img', 'panel-cover-img'].forEach(id => {
+                const img = document.getElementById(id);
+                if (img) img.src = art;
+            });
+
+            ['desk-player-title', 'mob-player-title', 'full-player-title', 'panel-track-title'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = track.title;
+            });
+
+            ['desk-player-artist', 'mob-player-artist', 'full-player-artist', 'panel-track-artist'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = track.artist;
+            });
+
+            const bioEl = document.getElementById('panel-artist-bio');
+            if (bioEl) {
+                bioEl.textContent = `${track.artist} — Featuring "${track.title}" from ${track.album || 'Global Catalog'}. Tap Explore for more tracks.`;
+            }
+
+            const srcLabel = document.getElementById('full-source-label');
+            if (srcLabel) srcLabel.textContent = track.source || 'Lightify Stream';
+
+            syncLikeButtons(isTrackLiked(track.id));
+            syncScrubber(0, track.duration || 180);
+            syncPlayStateIcons();
+        }
+
+        function syncPlayStateIcons() {
+            ['desk-play-icon', 'mob-play-icon', 'full-play-icon'].forEach(id => {
+                const icon = document.getElementById(id);
+                if (!icon) return;
+                if (isPlaying) {
+                    icon.className = icon.className.replace('fa-play', 'fa-pause').replace('ml-0.5', '');
+                } else {
+                    icon.className = icon.className.replace('fa-pause', 'fa-play');
+                }
+            });
+
+            ['desk-cover-wrap', 'mob-cover-spin'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('spin-paused', !isPlaying);
+            });
+        }
+
+        function syncScrubber(cur, total) {
+            const safe = total > 0 ? total : 1;
+            const pct = Math.min(100, Math.max(0, (cur / safe) * 100));
+
+            ['desk-progress-slider', 'full-progress-slider'].forEach(id => {
+                const s = document.getElementById(id);
+                if (s) s.value = pct;
+            });
+            ['desk-progress-fill', 'full-progress-fill'].forEach(id => {
+                const f = document.getElementById(id);
+                if (f) f.style.width = `${pct}%`;
+            });
+
+            const curFmt = formatDuration(cur);
+            const totFmt = formatDuration(safe);
+            ['desk-current-time', 'full-current-time'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = curFmt;
+            });
+            ['desk-total-time', 'full-total-time'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = totFmt;
+            });
+        }
+
+        function openFullPlayer() {
+            const modal = document.getElementById('full-player-modal');
+            modal.classList.remove('translate-y-full', 'pointer-events-none');
+        }
+
+        function closeFullPlayer() {
+            const modal = document.getElementById('full-player-modal');
+            modal.classList.add('translate-y-full', 'pointer-events-none');
+        }
+
+        function toggleSheetDrawer(mode) {
+            const drawer = document.getElementById('full-sheet-drawer');
+            if (!drawer.classList.contains('hidden') && drawer.dataset.mode === mode) {
+                drawer.classList.add('hidden');
+                return;
+            }
+            drawer.dataset.mode = mode;
+            drawer.classList.remove('hidden');
+
+            if (mode === 'credits') {
+                drawer.innerHTML = `
+                    <p class="font-bold text-sky-300 uppercase tracking-wider text-[10px]">Song Credits & Info</p>
+                    <p class="text-white font-semibold">${escapeHtml(currentTrack?.title || 'Unknown')}</p>
+                    <p class="text-sky-200/75">Performed by: ${escapeHtml(currentTrack?.artist || 'Unknown')}</p>
+                    <p class="text-sky-200/75">Album / Release: ${escapeHtml(currentTrack?.album || 'Single')}</p>
+                    <p class="text-sky-300/70">Stream Source: ${escapeHtml(currentTrack?.source || 'Lightify Cloud')}</p>
+                `;
+            } else {
+                const upNext = currentQueue.slice(currentIndex + 1, currentIndex + 8);
+                drawer.innerHTML = `<p class="font-bold text-sky-300 uppercase tracking-wider text-[10px]">Up Next in Queue</p>` +
+                    (upNext.length ? upNext.map((t, i) => `
+                        <div onclick="playTrackAt(${currentIndex + 1 + i}, currentQueue)" class="py-1.5 px-2 rounded-xl hover:bg-white/10 cursor-pointer flex items-center justify-between">
+                            <span class="truncate text-white font-medium">${escapeHtml(t.title)}</span>
+                            <span class="text-[10px] text-sky-300/70 ml-2 truncate">${escapeHtml(t.artist)}</span>
+                        </div>
+                    `).join('') : '<p class="text-sky-200/60">End of queue</p>');
+            }
+        }
+
+        function toggleRightPanel() {
+            const panel = document.getElementById('right-now-playing-panel');
+            if (!panel) return;
+            panel.classList.toggle('xl:flex');
+            panel.classList.toggle('hidden');
+        }
+
+        function renderQueuePanel() {
+            const qEl = document.getElementById('panel-queue-list');
+            if (!qEl) return;
+            const upcoming = currentQueue.slice(currentIndex + 1, currentIndex + 8);
+            if (!upcoming.length) {
+                qEl.innerHTML = `<p class="text-[11px] text-sky-300/50 py-2">Queue is at the end of current list.</p>`;
+                return;
+            }
+            qEl.innerHTML = upcoming.map((t, i) => {
+                const realIdx = currentIndex + 1 + i;
+                return `
+                    <div onclick="playTrackAt(${realIdx}, currentQueue)" class="p-2 rounded-xl bg-sky-950/45 hover:bg-sky-800/40 cursor-pointer flex items-center gap-2.5 transition">
+                        <img src="${t.cover}" alt="" class="w-8 h-8 rounded-lg object-cover flex-shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold text-white truncate">${escapeHtml(t.title)}</p>
+                            <p class="text-[10px] text-sky-200/60 truncate">${escapeHtml(t.artist)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Playlist / Artist Detail Views
+        async function openPlaylistDetail(query, title, subtitle) {
+            activeCustomPlaylistId = null;
+            document.getElementById('detail-delete-btn').classList.add('hidden');
+            document.getElementById('detail-badge').textContent = 'Curated Playlist';
+            document.getElementById('detail-title').textContent = title;
+            document.getElementById('detail-subtitle').textContent = subtitle;
+            switchTab('detail');
+            renderSkeletonGrid('detail-tracks-grid');
+            detailTracks = await fetchWorldwideSongs(query, 24);
+            renderTrackCards('detail-tracks-grid', detailTracks);
+        }
+
+        async function openArtistProfile(artistName) {
+            if (!artistName) return;
+            activeCustomPlaylistId = null;
+            document.getElementById('detail-delete-btn').classList.add('hidden');
+            document.getElementById('detail-badge').textContent = 'Verified Artist';
+            document.getElementById('detail-title').textContent = artistName;
+            document.getElementById('detail-subtitle').textContent = `Top songs & releases by ${artistName}`;
+            switchTab('detail');
+            renderSkeletonGrid('detail-tracks-grid');
+            detailTracks = await fetchWorldwideSongs(artistName, 24);
+            renderTrackCards('detail-tracks-grid', detailTracks);
+        }
+
+        function goToCurrentArtist() {
+            if (currentTrack && currentTrack.artist) {
+                const primaryArtist = currentTrack.artist.split(',')[0].trim();
+                openArtistProfile(primaryArtist);
+            }
+        }
+
+        function openCustomPlaylistDetail(playlistId) {
+            const pl = customPlaylists.find(p => p.id === playlistId);
+            if (!pl) return;
+            activeCustomPlaylistId = pl.id;
+            document.getElementById('detail-delete-btn').classList.remove('hidden');
+            document.getElementById('detail-badge').textContent = 'Custom Playlist';
+            document.getElementById('detail-title').textContent = pl.name;
+            document.getElementById('detail-subtitle').textContent = `${pl.tracks.length} song(s) in your personal playlist`;
+            switchTab('detail');
+            detailTracks = pl.tracks;
+            renderTrackCards('detail-tracks-grid', detailTracks);
+        }
+
+        function playDetailList() {
+            if (detailTracks.length > 0) playTrackAt(0, detailTracks);
+        }
+
+        function shuffleDetailList() {
+            if (!detailTracks.length) return;
+            isShuffle = true;
+            ['desk-shuffle-btn', 'full-shuffle-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('text-sky-400');
+            });
+            playTrackAt(Math.floor(Math.random() * detailTracks.length), detailTracks);
+        }
+
+        // ==========================================
+        // 6. CUSTOM PLAYLISTS & THREE-DOT CONTEXT MENU
+        // ==========================================
+        function openCreatePlaylistModal() {
+            pendingPlaylistTrack = null;
+            document.getElementById('playlist-modal-title').textContent = 'Create New Playlist';
+            renderPlaylistPicker();
+            const m = document.getElementById('playlist-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function openAddToPlaylistModal(track) {
+            if (!track) return;
+            pendingPlaylistTrack = track;
+            document.getElementById('playlist-modal-title').textContent = `Add "${track.title}" to Playlist`;
+            renderPlaylistPicker();
+            const m = document.getElementById('playlist-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closePlaylistModal() {
+            const m = document.getElementById('playlist-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function createNewPlaylist() {
+            const input = document.getElementById('new-playlist-name-input');
+            const name = input.value.trim() || `Sapphire Mix #${customPlaylists.length + 1}`;
+            const newPl = {
+                id: 'pl-' + Date.now(),
+                name,
+                tracks: pendingPlaylistTrack ? [{ ...pendingPlaylistTrack }] : []
+            };
+            customPlaylists.unshift(newPl);
+            saveCustomPlaylists();
+            input.value = '';
+            showToast(pendingPlaylistTrack ? `Created "${name}" & added song` : `Created playlist "${name}"`);
+            closePlaylistModal();
+            if (currentTab === 'library') renderLibraryGrid();
+        }
+
+        function addTrackToExistingPlaylist(playlistId) {
+            const pl = customPlaylists.find(p => p.id === playlistId);
+            if (!pl || !pendingPlaylistTrack) return;
+            if (!pl.tracks.some(t => t.id === pendingPlaylistTrack.id)) {
+                pl.tracks.push({ ...pendingPlaylistTrack });
+                saveCustomPlaylists();
+                showToast(`Added to "${pl.name}"`);
+            } else {
+                showToast(`Already in "${pl.name}"`);
+            }
+            closePlaylistModal();
+        }
+
+        function deleteActiveCustomPlaylist() {
+            if (!activeCustomPlaylistId) return;
+            customPlaylists = customPlaylists.filter(p => p.id !== activeCustomPlaylistId);
+            saveCustomPlaylists();
+            showToast('Playlist deleted');
+            openLibrarySubView('playlists');
+        }
+
+        function saveCustomPlaylists() {
+            localStorage.setItem('lightify_playlists_v2', JSON.stringify(customPlaylists));
+            renderSidebarCustomPlaylists();
+            updateLibraryBadges();
+        }
+
+        function renderSidebarCustomPlaylists() {
+            const el = document.getElementById('sidebar-custom-playlists');
+            if (!el) return;
+            el.innerHTML = customPlaylists.map(pl => `
+                <div onclick="openCustomPlaylistDetail('${pl.id}')" class="p-2 rounded-2xl hover:bg-sky-900/40 cursor-pointer flex items-center gap-3 transition">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/30 to-indigo-700/40 border border-sky-400/25 flex items-center justify-center text-sky-200 flex-shrink-0">
+                        <i class="fa-solid fa-music text-xs"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-white truncate">${escapeHtml(pl.name)}</p>
+                        <p class="text-[11px] text-sky-300/65 truncate">Playlist • ${pl.tracks.length} songs</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPlaylistPicker() {
+            const el = document.getElementById('existing-playlists-picker');
+            if (!customPlaylists.length) {
+                el.innerHTML = `<p class="text-xs text-sky-200/60 text-center py-2">Create your first playlist above!</p>`;
+                return;
+            }
+            el.innerHTML = customPlaylists.map(pl => `
+                <button onclick="${pendingPlaylistTrack ? `addTrackToExistingPlaylist('${pl.id}')` : `closePlaylistModal(); openCustomPlaylistDetail('${pl.id}')`}"
+                    class="w-full p-2.5 rounded-2xl glass-card flex items-center justify-between text-left">
+                    <span class="text-xs font-bold text-white truncate">${escapeHtml(pl.name)}</span>
+                    <span class="text-[11px] text-sky-300/75">${pl.tracks.length} songs</span>
+                </button>
+            `).join('');
+        }
+
+        // Spotify Three-Dot Context Menu
+        function openTrackContextMenu(track) {
+            if (!track) return;
+            contextMenuTargetTrack = track;
+            document.getElementById('ctx-img').src = track.cover;
+            document.getElementById('ctx-title').textContent = track.title;
+            document.getElementById('ctx-artist').textContent = track.artist;
+            document.getElementById('ctx-like-label').textContent = isTrackLiked(track.id)
+                ? 'Remove from Liked Songs'
+                : 'Save to Liked Songs';
+
+            const m = document.getElementById('context-menu-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeContextMenu() {
+            const m = document.getElementById('context-menu-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function ctxAction(action) {
+            const t = contextMenuTargetTrack;
+            closeContextMenu();
+            if (!t) return;
+
+            if (action === 'like') {
+                toggleLikeTrackObj(t);
+            } else if (action === 'playlist') {
+                openAddToPlaylistModal(t);
+            } else if (action === 'queue') {
+                currentQueue.splice(currentIndex + 1, 0, { ...t });
+                renderQueuePanel();
+                showToast(`Added "${t.title}" to Queue`);
+            } else if (action === 'artist') {
+                openArtistProfile(t.artist.split(',')[0].trim());
+            }
+        }
+
+        // ==========================================
+        // 7. NAVIGATION, SEARCH, LIKED & LOCAL FILES
+        // ==========================================
+        function switchTab(tab, pushHist = true) {
+            currentTab = tab;
+            if (pushHist) {
+                navHistory = navHistory.slice(0, navPointer + 1);
+                navHistory.push(tab);
+                navPointer = navHistory.length - 1;
+            }
+
+            ['home', 'search', 'library', 'detail'].forEach(t => {
+                document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+            });
+
+            document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === tab;
+                btn.className = active
+                    ? 'sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold bg-sky-400/15 text-sky-200 border border-sky-400/25 transition'
+                    : 'sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-sky-200/70 hover:text-white hover:bg-white/5 transition';
+            });
+
+            document.querySelectorAll('.mob-dock-btn').forEach(btn => {
+                const active = btn.dataset.mobTab === tab;
+                btn.className = active
+                    ? 'mob-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full bg-sky-400/20 text-sky-200 font-semibold text-[10px] transition'
+                    : 'mob-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full text-sky-200/65 hover:text-white text-[10px] transition';
+            });
+
+            if (tab === 'search') {
+                setTimeout(() => document.getElementById('global-search-input').focus(), 80);
+            } else if (tab === 'library') {
+                renderLibraryGrid();
+            }
+        }
+
+        function historyBack() {
+            if (navPointer > 0) {
+                navPointer--;
+                switchTab(navHistory[navPointer], false);
+            }
+        }
+
+        function historyForward() {
+            if (navPointer < navHistory.length - 1) {
+                navPointer++;
+                switchTab(navHistory[navPointer], false);
+            }
+        }
+
+        function selectCategoryPill(btn, query, label) {
+            document.querySelectorAll('.cat-pill').forEach(p => {
+                p.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-semibold glass-pill text-sky-100 hover:bg-sky-500/20 whitespace-nowrap transition tap-scale';
+            });
+            btn.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-sky-400 text-slate-950 shadow-[0_0_16px_rgba(56,189,248,0.45)] whitespace-nowrap transition tap-scale';
+            loadCategoryQuery(query, `Trending in ${label}`);
+        }
+
+        async function loadCategoryQuery(query, heading) {
+            switchTab('home');
+            document.getElementById('main-section-heading').textContent = heading;
+            renderSkeletonGrid('tracks-grid');
+            const list = await fetchWorldwideSongs(query, 18);
+            catalogTracks = list;
+            renderTrackCards('tracks-grid', catalogTracks);
+        }
+
+        const topSearch = document.getElementById('top-search-input');
+        const globalSearch = document.getElementById('global-search-input');
+
+        topSearch.addEventListener('input', (e) => {
+            const v = e.target.value;
+            document.getElementById('top-search-clear').classList.toggle('hidden', !v);
+            clearTimeout(searchDebounce);
+            if (v.trim().length >= 2) {
+                switchTab('search');
+                globalSearch.value = v;
+                searchDebounce = setTimeout(() => executeSearch(v.trim()), 420);
+            }
+        });
+
+        globalSearch.addEventListener('input', (e) => {
+            const v = e.target.value;
+            document.getElementById('search-clear-btn').classList.toggle('hidden', !v);
+            clearTimeout(searchDebounce);
+            if (v.trim().length >= 2) {
+                searchDebounce = setTimeout(() => executeSearch(v.trim()), 420);
+            } else if (!v.trim()) {
+                document.getElementById('search-results-wrapper').classList.add('hidden');
+            }
+        });
+
+        async function executeSearch(query) {
+            document.getElementById('search-loader').classList.remove('hidden');
+            document.getElementById('search-results-wrapper').classList.remove('hidden');
+            document.getElementById('search-results-heading').textContent = `Top Results for "${query}"`;
+            renderSkeletonGrid('search-results-grid');
+            const found = await fetchWorldwideSongs(query, 24);
+            document.getElementById('search-loader').classList.add('hidden');
+            searchResults = found;
+            renderTrackCards('search-results-grid', searchResults);
+        }
+
+        function clearTopSearch() {
+            topSearch.value = '';
+            document.getElementById('top-search-clear').classList.add('hidden');
+        }
+
+        function clearGlobalSearch() {
+            globalSearch.value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+            document.getElementById('search-results-wrapper').classList.add('hidden');
+            searchResults = [];
+        }
+
+        function startVoiceSearch() {
+            switchTab('search');
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                showToast('Type any song or artist in the search bar');
+                return;
+            }
+            const rec = new SR();
+            rec.lang = 'en-IN';
+            showToast('Listening...');
+            rec.onresult = (ev) => {
+                const spoken = ev.results[0][0].transcript;
+                globalSearch.value = spoken;
+                executeSearch(spoken);
+            };
+            rec.onerror = () => showToast('Could not capture voice');
+            rec.start();
+        }
+
+        function isTrackLiked(id) {
+            return likedTracks.some(t => t.id === id);
+        }
+
+        function toggleLikeCurrent() {
+            if (currentTrack) toggleLikeTrackObj(currentTrack);
+        }
+
+        function toggleLikeFromGrid(containerId, index) {
+            const list = window['_gridData_' + containerId];
+            if (list && list[index]) toggleLikeTrackObj(list[index]);
+        }
+
+        function toggleLikeTrackObj(track) {
+            const idx = likedTracks.findIndex(t => t.id === track.id);
+            if (idx !== -1) {
+                likedTracks.splice(idx, 1);
+                showToast('Removed from Liked Songs');
+            } else {
+                likedTracks.unshift({ ...track });
+                showToast(`Saved "${track.title}" to Liked Songs`);
+            }
+            localStorage.setItem('lightify_liked_v2', JSON.stringify(likedTracks));
+            if (currentTrack && currentTrack.id === track.id) {
+                syncLikeButtons(isTrackLiked(track.id));
+            }
+            updateLibraryBadges();
+            refreshActiveViews();
+        }
+
+        function syncLikeButtons(liked) {
+            ['desk-like-btn', 'full-like-btn', 'panel-like-btn', 'mob-mini-like-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.innerHTML = liked
+                        ? '<i class="fa-solid fa-heart text-sky-400"></i>'
+                        : '<i class="fa-regular fa-heart"></i>';
+                }
+            });
+        }
+
+        function recordHistory(track) {
+            historyTracks = [track, ...historyTracks.filter(t => t.id !== track.id)].slice(0, 30);
+            localStorage.setItem('lightify_history_v2', JSON.stringify(historyTracks));
+            updateLibraryBadges();
+        }
+
+        function renderHomeRecentlyPlayed() {
+            const sec = document.getElementById('home-recent-section');
+            const row = document.getElementById('home-recent-row');
+            if (!sec || !row) return;
+            if (!historyTracks.length) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+            window['_recentHomeData'] = historyTracks;
+            row.innerHTML = historyTracks.slice(0, 10).map((t, i) => `
+                <div onclick="playTrackAt(${i}, window['_recentHomeData'])" class="w-36 flex-shrink-0 glass-card rounded-2xl p-2.5 cursor-pointer group">
+                    <div class="relative aspect-square rounded-xl overflow-hidden bg-sky-950 mb-2">
+                        <img src="${t.cover}" alt="" class="w-full h-full object-cover">
+                    </div>
+                    <p class="font-display font-bold text-xs text-white truncate">${escapeHtml(t.title)}</p>
+                    <p class="text-[11px] text-sky-200/65 truncate">${escapeHtml(t.artist)}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateLibraryBadges() {
+            document.getElementById('lib-playlists-count').textContent = customPlaylists.length;
+            document.getElementById('lib-liked-count').textContent = likedTracks.length;
+            document.getElementById('lib-history-count').textContent = historyTracks.length;
+            document.getElementById('lib-local-count').textContent = localTracks.length;
+            const sideBadge = document.getElementById('sidebar-liked-badge');
+            if (sideBadge) sideBadge.textContent = likedTracks.length;
+        }
+
+        function openLibrarySubView(sub) {
+            currentLibrarySub = sub;
+            switchTab('library');
+            ['playlists', 'liked', 'history', 'local'].forEach(k => {
+                const b = document.getElementById('lib-tab-' + k);
+                if (!b) return;
+                b.className = k === sub
+                    ? 'px-4 py-2 rounded-full text-xs font-bold bg-sky-400 text-slate-950 whitespace-nowrap transition'
+                    : 'px-4 py-2 rounded-full text-xs font-semibold glass-pill text-sky-200 whitespace-nowrap transition';
+            });
+            renderLibraryGrid();
+        }
+
+        function renderLibraryGrid() {
+            const el = document.getElementById('library-tracks-grid');
+            if (currentLibrarySub === 'playlists') {
+                if (!customPlaylists.length) {
+                    el.innerHTML = `
+                        <div class="col-span-full glass-card rounded-2xl p-6 text-center space-y-3">
+                            <p class="text-xs text-sky-200/75">You haven't created any custom playlists yet.</p>
+                            <button onclick="openCreatePlaylistModal()" class="px-4 py-2 rounded-full bg-sky-400 text-slate-950 font-bold text-xs">
+                                Create Your First Playlist
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                el.innerHTML = customPlaylists.map(pl => `
+                    <div onclick="openCustomPlaylistDetail('${pl.id}')" class="glass-card rounded-2xl p-4 flex items-center gap-3.5 cursor-pointer group">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400/35 to-indigo-700/50 border border-sky-300/25 flex items-center justify-center text-sky-200 flex-shrink-0">
+                            <i class="fa-solid fa-music text-lg"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-display font-bold text-sm text-white truncate">${escapeHtml(pl.name)}</h4>
+                            <p class="text-xs text-sky-200/65 mt-0.5">Playlist • ${pl.tracks.length} songs</p>
+                        </div>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            const sourceMap = { liked: likedTracks, history: historyTracks, local: localTracks };
+            renderTrackCards('library-tracks-grid', sourceMap[currentLibrarySub] || []);
+        }
+
+        document.getElementById('local-file-input').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            files.forEach((file, i) => {
+                localTracks.unshift({
+                    id: 'local-' + Date.now() + '-' + i,
+                    title: file.name.replace(/\.[^/.]+$/, ''),
+                    artist: 'Local Audio File',
+                    album: 'Device Upload',
+                    duration: 180,
+                    cover: 'https://placehold.co/300x300/0a1936/7dd3fc?text=Local+MP3',
+                    streamUrl: URL.createObjectURL(file),
+                    source: 'Local File'
+                });
+            });
+            updateLibraryBadges();
+            openLibrarySubView('local');
+            playTrackAt(0, localTracks);
+            showToast(`Loaded ${files.length} local audio file(s)`);
+            e.target.value = '';
+        });
+
+        // ==========================================
+        // 8. VISUALIZER BARS & UTILITIES
+        // ==========================================
+        const panelCanvas = document.getElementById('panel-visualizer-canvas');
+        const panelCtx = panelCanvas ? panelCanvas.getContext('2d') : null;
+
+        function animateVisualizer() {
+            requestAnimationFrame(animateVisualizer);
+            if (!panelCanvas || !panelCtx) return;
+            const rect = panelCanvas.getBoundingClientRect();
+            if (!rect.width) return;
+
+            panelCanvas.width = rect.width * window.devicePixelRatio;
+            panelCanvas.height = rect.height * window.devicePixelRatio;
+            panelCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+
+            const w = rect.width;
+            const h = rect.height;
+            panelCtx.clearRect(0, 0, w, h);
+
+            const count = 28;
+            const gap = 4;
+            const bw = (w - gap * (count - 1)) / count;
+            const t = Date.now() * 0.006;
+
+            for (let i = 0; i < count; i++) {
+                const level = isPlaying
+                    ? 0.22 + 0.72 * Math.abs(Math.sin(t * 2.1 + i * 0.42))
+                    : 0.12 + 0.05 * Math.sin(t * 0.5 + i * 0.3);
+                const bh = Math.max(3, level * (h - 6));
+                const x = i * (bw + gap);
+                const y = (h - bh) / 2;
+
+                const grad = panelCtx.createLinearGradient(0, y + bh, 0, y);
+                grad.addColorStop(0, '#0284C7');
+                grad.addColorStop(1, '#7DD3FC');
+                panelCtx.fillStyle = grad;
+                panelCtx.beginPath();
+                panelCtx.roundRect(x, y, Math.max(2, bw), bh, 3);
+                panelCtx.fill();
+            }
+        }
+
+        function formatDuration(sec) {
+            if (isNaN(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const item = document.createElement('div');
+            item.className = 'glass-pill px-4 py-2 rounded-full text-xs font-semibold text-sky-100 border border-sky-400/30 shadow-xl transition-opacity duration-300';
+            item.textContent = msg;
+            box.appendChild(item);
+            setTimeout(() => {
+                item.style.opacity = '0';
+                setTimeout(() => item.remove(), 300);
+            }, 2400);
+        }
+
+        window.onload = initLightify;
+    </script>
+</body>
+</html>
