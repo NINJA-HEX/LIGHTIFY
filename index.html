@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; img-src data: blob: https://*.supabase.co; media-src blob: https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Lightify</title>
+<style>
+:root{--text:#eef4ff;--muted:#9fb0d0;--blue:#3d8bff;--cyan:#52e0ff;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);height:100vh;height:100dvh;overflow:hidden;
+ background:radial-gradient(circle at 12% 8%,#1c4fd6 0,transparent 42%),radial-gradient(circle at 92% 22%,#0a8fb5 0,transparent 36%),radial-gradient(circle at 60% 105%,#3b2bb0 0,transparent 48%),#050814}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;font-style:normal;color:#041022;font-size:18px}
+.primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#041022;font-weight:700;border-radius:99px;padding:11px 22px}
+input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(3,8,22,.55)}
+.muted{color:var(--muted)}
+#auth{height:100%;display:grid;place-items:center;padding:16px;overflow:auto}
+#auth .box{width:100%;max-width:400px;padding:28px}
+.tabs{display:flex;gap:6px;margin:20px 0;padding:4px;border-radius:99px;background:rgba(0,0,0,.3)}
+.tabs button{flex:1;padding:8px;border-radius:99px;color:var(--muted)}
+.tabs button.on{background:rgba(255,255,255,.14);color:var(--text)}
+form label{display:block;margin:12px 0;color:var(--muted)}
+form label input{margin-top:5px;color:var(--text)}
+#auth .primary{width:100%;margin-top:6px}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+#err{color:#ff9d9d;min-height:21px;margin-top:8px}
+#app{height:100%;display:grid;grid-template:"side main" 1fr "bar bar" auto/240px 1fr;gap:10px;padding:10px}
+aside{grid-area:side;display:flex;flex-direction:column;gap:10px;min-height:0}
+aside .glass{padding:16px}
+aside .lib{flex:1;overflow:auto}
+.nav{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:600}
+.nav:hover,.nav.on{color:var(--text);background:rgba(255,255,255,.09)}
+main{grid-area:main;overflow:auto;padding:18px 22px 30px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.top input{max-width:380px;border-radius:99px}
+.who{margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.pill{border:1px solid var(--line);border-radius:99px;padding:7px 14px;background:var(--glass)}
+.pill:hover{background:rgba(255,255,255,.14)}
+h1{font-size:30px;letter-spacing:-.8px;line-height:1.2}h2{font-size:20px;margin:26px 0 12px}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:26px;border-radius:18px;background:linear-gradient(120deg,rgba(61,139,255,.5),rgba(82,224,255,.12));border:1px solid var(--line)}
+.hero .art{width:130px}.hero h1{font-size:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+.card{position:relative;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid transparent;transition:.2s}
+.card:hover{background:rgba(255,255,255,.11);border-color:var(--line)}
+.art{aspect-ratio:1;width:100%;border-radius:12px;object-fit:cover;display:grid;place-items:center;font-size:46px;flex:none}
+.card .fab{position:absolute;right:20px;top:calc(100% - 128px);width:46px;height:46px;border-radius:50%;padding:0;opacity:0;transform:translateY(8px);transition:.2s;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.card:hover .fab,.card .fab:focus-visible{opacity:1;transform:none}
+.line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}
+.meta>div{min-width:0}
+.heart{font-size:19px;color:var(--muted)}.heart.on{color:var(--cyan)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;border-bottom:1px solid var(--line)}
+.row .grow{flex:1;min-width:0}
+.panel{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px;align-items:end}
+.panel label{margin:8px 0}.panel .primary{margin:8px 0;justify-self:start}
+#bar{grid-area:bar;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:16px;padding:12px 18px}
+.now{display:flex;gap:12px;align-items:center;min-width:0}.now .art{width:52px;font-size:22px}.now div:last-child{min-width:0}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:18px;font-size:18px}
+#play{width:40px;height:40px;border-radius:50%;background:#fff;color:#061026}
+.ctrl button.on{color:var(--cyan)}
+.seek{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue);height:16px}
+.vol{display:flex;justify-content:flex-end;align-items:center;gap:8px}.vol input{max-width:120px}
+@media(hover:none){.card .fab{opacity:1;transform:none}}
+@media(max-width:760px){
+ #app{grid-template:"main" 1fr "bar" auto "side" auto/minmax(0,1fr);gap:8px;padding:8px}
+ aside .lib,aside .logo{display:none}aside .glass{padding:6px}
+ aside nav{display:flex}.nav{text-align:center;padding:8px 4px}
+ #bar{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}.vol{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:10px}
+ main{padding:14px}.top{flex-wrap:wrap}.top input{order:2;max-width:none}.hero h1{font-size:28px}.hero .art{width:90px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<section id="auth">
+ <div class="box glass">
+  <div class="logo"><i>≋</i>Lightify</div>
+  <div class="tabs"><button type="button" id="tUser" class="on">Listener</button><button type="button" id="tAdmin">Admin</button></div>
+  <h1 id="authTitle"></h1>
+  <form id="authForm">
+   <label>Email<input id="email" type="email" required autocomplete="email"></label>
+   <label>Password<input id="pass" type="password" required minlength="6" maxlength="100" autocomplete="current-password"></label>
+   <button class="primary" id="authBtn"></button>
+   <p id="err" role="alert"></p>
+  </form>
+  <button type="button" class="pill" id="switch">Create a listener account</button>
+ </div>
+</section>
+
+<div id="app" hidden>
+ <aside>
+  <div class="glass"><div class="logo"><i>≋</i>Lightify</div>
+   <nav><button class="nav" data-view="home">⌂ Home</button><button class="nav" data-view="search">⌕ Search</button><button class="nav" data-view="liked">♥ Liked</button><button class="nav" data-view="admin" id="navAdmin">⚙ Admin</button></nav></div>
+  <div class="glass lib"><b>Your library</b><div id="lib"></div></div>
+ </aside>
+ <main class="glass">
+  <div class="top"><input id="q" type="search" placeholder="What do you want to play?" aria-label="Search">
+   <div class="who"><span id="hello"></span><button class="pill" id="out">Log out</button></div></div>
+  <div id="view"></div>
+ </main>
+ <footer id="bar" class="glass">
+  <div class="now"><div id="nowArt"></div><div><div class="line" id="nowTitle">Nothing playing</div><div class="line muted" id="nowArtist"></div></div></div>
+  <div><div class="ctrl"><button id="shuffle" aria-label="Shuffle">⇄</button><button id="prev" aria-label="Previous">⏮</button><button id="play" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button><button id="loop" aria-label="Repeat">↻</button></div>
+   <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div></div>
+  <div class="vol">🔊<input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></div>
+ </footer>
+</div>
+
+<script>
+"use strict";
+const SUPABASE_URL = "https://tpmpdwnxrgjormzcgioh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_h-k2wA7ULsWK3SHO-BUzQw_rrbPQuWH";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem("lf_" + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem("lf_" + k, JSON.stringify(v)); return true; } catch { return false; } };
+const today = () => new Date().toLocaleDateString("en-CA");
+
+let tabRole = "user", creating = false, sessionUser = null, isAdmin = false, tracks = [];
+const urlCache = new Map();
+
+function drawAuth() {
+  const making = tabRole === "user" && creating;
+  $("authTitle").textContent = tabRole === "admin" ? "Admin log in" : making ? "Sign up" : "Log in";
+  $("authBtn").textContent = making ? "Create account" : "Log in";
+  $("switch").hidden = tabRole === "admin";
+  $("switch").textContent = making ? "I already have an account" : "Create a listener account";
+  $("tUser").className = tabRole === "user" ? "on" : "";
+  $("tAdmin").className = tabRole === "admin" ? "on" : "";
+  $("err").textContent = "";
+}
+$("tUser").onclick = () => { tabRole = "user"; drawAuth(); };
+$("tAdmin").onclick = () => { tabRole = "admin"; drawAuth(); };
+$("switch").onclick = () => { creating = !creating; drawAuth(); };
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("pass").value;
+  $("err").textContent = "";
+  $("authBtn").disabled = true;
+  try {
+    let res;
+    if (tabRole === "user" && creating) {
+      res = await sb.auth.signUp({ email, password });
+      if (!res.error && !res.data.session) {
+        $("err").textContent = "Account created! Check email or confirm user in Supabase.";
+        return;
+      }
+    } else {
+      res = await sb.auth.signInWithPassword({ email, password });
+    }
+    if (res.error) { $("err").textContent = res.error.message; return; }
+    sessionUser = res.data.user;
+    await enter();
+  } finally {
+    $("authBtn").disabled = false;
+  }
+};
+
+async function signedUrl(path) {
+  if (!path) return null;
+  const hit = urlCache.get(path);
+  if (hit && hit.exp > Date.now()) return hit.url;
+  const { data, error } = await sb.storage.from("music").createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) return null;
+  urlCache.set(path, { url: data.signedUrl, exp: Date.now() + 3300 * 1000 });
+  return data.signedUrl;
+}
+
+function art(t) {
+  const h = 190 + [...(t.title || "L")].reduce((s, c) => s + c.charCodeAt(0), 0) % 40;
+  const d = el("div", { className: "art", textContent: "♫" });
+  d.style.background = `linear-gradient(135deg,hsl(${h} 90% 62%),hsl(${h + 20} 70% 22%))`;
+  if (t.cover_path) {
+    const img = el("img", { className: "art", alt: "" });
+    signedUrl(t.cover_path).then(u => { if (u) { img.src = u; d.replaceWith(img); } });
+  }
+  return d;
+}
+
+const audio = new Audio(); audio.volume = .7;
+let queue = [], pos = 0, shuffle = false;
+async function play(list, i) {
+  queue = list; pos = i; const t = queue[pos];
+  $("nowTitle").textContent = t.title;
+  $("nowArtist").textContent = t.artist || "";
+  $("nowArt").replaceChildren(art(t));
+  const src = await signedUrl(t.audio_path);
+  if (!src) return;
+  audio.src = src;
+  audio.play().catch(() => {});
+}
+function move(step) {
+  const l = live();
+  if (!queue.length) return l.length && play(l, 0);
+  const n = shuffle && queue.length > 1 ? (pos + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length : (pos + step + queue.length) % queue.length;
+  play(queue, n);
+}
+const time = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00";
+$("play").onclick = () => !queue.length ? move(0) : audio.paused ? audio.play() : audio.pause();
+$("next").onclick = () => move(1); $("prev").onclick = () => move(-1);
+$("shuffle").onclick = e => { shuffle = !shuffle; e.target.className = shuffle ? "on" : ""; };
+$("loop").onclick = e => { audio.loop = !audio.loop; e.target.className = audio.loop ? "on" : ""; };
+$("vol").oninput = e => audio.volume = e.target.value / 100;
+$("seek").oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+audio.onplay = () => $("play").textContent = "⏸"; audio.onpause = () => $("play").textContent = "▶";
+audio.onended = () => move(1);
+audio.ontimeupdate = audio.onloadedmetadata = () => { $("cur").textContent = time(audio.currentTime); $("dur").textContent = time(audio.duration); $("seek").value = audio.duration ? audio.currentTime / audio.duration * 1000 : 0; };
+
+let view = "home", likes = [];
+const likeKey = () => "likes_" + sessionUser.id;
+const trackDate = t => t.release_date || (t.created_at ? t.created_at.slice(0, 10) : today());
+const live = () => tracks.filter(t => trackDate(t) <= today());
+
+function card(t, list) {
+  const liked = likes.includes(t.id);
+  const heart = el("button", { className: "heart" + (liked ? " on" : ""), textContent: liked ? "♥" : "♡", ariaLabel: "Like " + t.title });
+  heart.onclick = () => { likes = liked ? likes.filter(x => x !== t.id) : [...likes, t.id]; save(likeKey(), likes); render(); };
+  const fab = el("button", { className: "primary fab", textContent: "▶", ariaLabel: "Play " + t.title });
+  fab.onclick = () => play(list, list.indexOf(t));
+  return el("div", { className: "card" }, art(t), fab, el("div", { className: "meta" }, el("div", {}, el("div", { className: "line", textContent: t.title }), el("div", { className: "line muted", textContent: [t.artist, t.genre].filter(Boolean).join(" · ") })), heart));
+}
+const grid = list => list.length ? el("div", { className: "grid" }, ...list.map(t => card(t, list))) : el("p", { className: "muted", textContent: "No tracks yet." });
+
+function render() {
+  document.querySelectorAll(".nav").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  const v = $("view"), list = live(), q = $("q").value.trim().toLowerCase();
+  $("lib").replaceChildren(...list.filter(t => likes.includes(t.id)).map(t => { const b = el("button", { className: "nav line", textContent: "♪ " + t.title }); b.onclick = () => play([t], 0); return b; }));
+  if (!$("lib").childElementCount) $("lib").append(el("p", { className: "muted", textContent: "Like a song to see it here." }));
+  if (view === "admin" && isAdmin) return adminView(v);
+  if (view === "search") return v.replaceChildren(el("h1", { textContent: q ? "Results" : "Browse all" }), el("h2", {}), grid(list.filter(t => ((t.title || "") + " " + (t.artist || "") + " " + (t.genre || "")).toLowerCase().includes(q))));
+  if (view === "liked") return v.replaceChildren(el("h1", { textContent: "Liked songs" }), el("h2", {}), grid(list.filter(t => likes.includes(t.id))));
+  const top = list[0], parts = [];
+  if (top) {
+    const b = el("button", { className: "primary", textContent: "▶ Play now" });
+    b.onclick = () => play(list, 0);
+    parts.push(el("div", { className: "hero" }, art(top), el("div", {}, el("p", { textContent: "Latest release" }), el("h1", { textContent: top.title }), el("p", { className: "muted", textContent: top.artist || "" }), el("p", {}, b))));
+  }
+  parts.push(el("h2", { textContent: "New releases" }), grid(list));
+  const soon = tracks.filter(t => trackDate(t) > today());
+  if (soon.length) parts.push(el("h2", { textContent: "Coming soon" }), ...soon.map(t => el("div", { className: "row", textContent: `${t.title} — ${t.artist} · drops ${trackDate(t)}` })));
+  v.replaceChildren(...parts);
+}
+
+function adminView(v) {
+  const field = (label, props) => { const i = el("input", props); return [el("label", {}, label, i), i]; };
+  const [l1, title] = field("Title", { required: true, maxLength: 100 });
+  const [l2, artist] = field("Artist", { required: true, maxLength: 100 });
+  const [l3, genre] = field("Genre", { maxLength: 50 });
+  const [l4, day] = field("Release date", { type: "date", required: true, value: today() });
+  const [l5, song] = field("Audio (MP3, WAV, OGG)", { type: "file", required: true, accept: "audio/*,.mp3,.wav,.ogg" });
+  const [l6, cover] = field("Cover (PNG or JPG)", { type: "file", accept: "image/*,.png,.jpg,.jpeg" });
+  const msg = el("p", { className: "muted", role: "status" });
+  const form = el("form", { className: "panel glass" }, l1, l2, l3, l4, l5, l6, el("button", { className: "primary", textContent: "Upload & release" }), msg);
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const a = song.files[0], c = cover.files[0];
+    if (!title.value.trim() || !artist.value.trim() || !a) return msg.textContent = "Title, artist, and audio are required.";
+    msg.textContent = "Uploading to Supabase...";
+    const uid = sessionUser.id, stamp = Date.now();
+    const audioPath = `${uid}/${stamp}_${a.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const upA = await sb.storage.from("music").upload(audioPath, a, { upsert: false });
+    if (upA.error) return msg.textContent = "Audio upload failed: " + upA.error.message;
+
+    let coverPath = null;
+    if (c) {
+      coverPath = `${uid}/${stamp}_cover_${c.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const upC = await sb.storage.from("music").upload(coverPath, c, { upsert: false });
+      if (upC.error) { msg.textContent = "Cover upload failed: " + upC.error.message; }
+    }
+
+    const ins = await sb.from("tracks").insert({
+      title: title.value.trim(),
+      artist: artist.value.trim(),
+      genre: genre.value.trim() || null,
+      release_date: day.value || today(),
+      audio_path: audioPath,
+      cover_path: coverPath
+    }).select().single();
+
+    if (ins.error) return msg.textContent = "Database error: " + ins.error.message;
+    tracks.unshift(ins.data);
+    form.reset();
+    day.value = today();
+    msg.textContent = "Uploaded & live!";
+    render();
+  };
+
+  const rows = tracks.map(t => {
+    const del = el("button", { className: "pill", textContent: "Delete" });
+    del.onclick = async () => {
+      if (!confirm("Delete this song?")) return;
+      const paths = [t.audio_path, t.cover_path].filter(Boolean);
+      if (paths.length) await sb.storage.from("music").remove(paths);
+      await sb.from("tracks").delete().eq("id", t.id);
+      tracks = tracks.filter(x => x.id !== t.id);
+      render();
+    };
+    return el("div", { className: "row" }, el("div", { className: "grow line", textContent: `${t.title} — ${t.artist}` }), el("span", { className: "muted", textContent: trackDate(t) > today() ? "Scheduled " + trackDate(t) : "Live" }), del);
+  });
+
+  v.replaceChildren(el("h1", { textContent: "Admin studio" }), el("p", { className: "muted", textContent: "Uploads go directly to Supabase Storage (music bucket) & PostgreSQL." }), el("h2", { textContent: "New release" }), form, el("h2", { textContent: "All tracks" }), ...(rows.length ? rows : [el("p", { className: "muted", textContent: "No tracks uploaded yet." })]));
+}
+
+async function enter() {
+  const { data: adminRow } = await sb.from("admins").select("user_id").eq("user_id", sessionUser.id).maybeSingle();
+  isAdmin = Boolean(adminRow);
+  const { data: list } = await sb.from("tracks").select("*").order("created_at", { ascending: false });
+  tracks = list || [];
+  likes = load(likeKey(), []);
+  view = isAdmin ? "admin" : "home";
+  $("hello").textContent = sessionUser.email + (isAdmin ? " (admin)" : "");
+  $("navAdmin").hidden = !isAdmin;
+  $("auth").hidden = true;
+  $("app").hidden = false;
+  render();
+}
+
+$("out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
+$("q").oninput = () => { view = "search"; render(); };
+
+(async () => {
+  drawAuth();
+  const { data } = await sb.auth.getSession();
+  if (data.session?.user) { sessionUser = data.session.user; await enter(); }
+})();
+</script>
+</body>
+</html>
